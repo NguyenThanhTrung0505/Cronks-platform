@@ -1,0 +1,61 @@
+% !TEX program = xelatex
+\documentclass[12pt]{report}
+\input{preamble}
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\large\bfseries TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI TP. HỒ CHÍ MINH}\par
+    \centering
+    {\large\bfseries VIỆN CÔNG NGHỆ THÔNG TIN VÀ ĐIỆN, ĐIỆN TỬ}\par
+    \vspace{0.6cm}
+    \includegraphics[width=10cm]{images/logo/uth.png}\par
+    \vspace{1cm}
+
+    {\Huge\bfseries ĐỒ ÁN MÔN HỌC}\par
+    \vspace{0.35cm}
+    {\large\bfseries XÂY DỰNG PHẦN MỀM HƯỚNG ĐỐI TƯỢNG}\par
+    \vspace{0.35cm}
+    {\color{blue!55!gray}\rule{0.92\textwidth}{1.5pt}}\par
+    \vspace{1.5cm}
+
+    \renewcommand{\arraystretch}{1.8}
+    \setlength{\tabcolsep}{12pt}
+\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}m{4.5cm}|>{\raggedright\arraybackslash}m{9.5cm}|}
+        \hline
+        \multicolumn{2}{|c|}{
+            \rule{0pt}{1.1cm}{\LARGE\bfseries Cronks Platform}\rule[-0.45cm]{0pt}{0pt}%
+        } \\ \hline
+        Thành viên nhóm &
+        \vspace{0.15cm}
+        \begin{tabular}[c]{@{}l@{}}
+            Nguyễn Thanh Sang - 075206016115 \\
+            Nguyễn Thành Trung - 080206002956 \\
+            Bùi Sỹ Kiệt - 052206017512 \\
+            Nguyễn Thành Trung - 056206000686 \\
+            Huỳnh Ngọc Công - 2251120404 \\
+            Nguyễn Thanh Sang - 087206001975
+        \end{tabular}
+        \vspace{0.15cm} \\ \hline
+        Giảng viên hướng dẫn &
+        ThS.Nguyễn Văn Chiến \\ \hline
+        Mã lớp &
+        \todo{012012201003} \\ \hline
+    \end{tabular}
+
+    \vfill
+    {\large -- TP. Hồ Chí Minh, tháng 12 năm 2026 --}\par
+    \vspace{0.8cm}
+\end{titlepage}
+
+\input{chapters/00_front}
+\renewcommand{\contentsname}{Mục lục}
+\tableofcontents
+\renewcommand{\listfigurename}{Danh mục hình ảnh}
+\listoffigures
+\input{chapters/01_intro}
+\input{chapters/02_pmp}
+\input{chapters/03_srs}
+\input{chapters/04_sdd}
+\input{chapters/05_release}
+\end{document}

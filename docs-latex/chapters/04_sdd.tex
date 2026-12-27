@@ -1,0 +1,195 @@
+\chapter{Mô tả Thiết kế Phần mềm}
+Chương này trình bày thiết kế đề xuất của hệ thống. Tên các lớp (class) và phương thức (method) cần được đối chiếu lại với mã nguồn thực tế trước khi nộp báo cáo.
+
+\section{Thiết kế Hệ thống}
+\subsection{Kiến trúc Hệ thống}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (g) at (0,2) {Trò chơi Unity};\node[b] (w) at (0,0) {Web React};\node[b] (gw) at (4.5,1) {API gateway\\Auth, RBAC};\node[b] (c) at (9,3) {Dịch vụ game,\\kho đồ};\node[b] (m) at (9,1) {Dịch vụ sàn,\\quy đổi};\node[b] (i) at (9,-1) {Dịch vụ IoT};\node[b] (a) at (9,-3) {Dịch vụ AI};\node[b] (pg) at (14,2) {PostgreSQL, Redis};\node[b] (ts) at (14,-1) {TimescaleDB};\node[b] (v) at (14,-3) {ChromaDB, Qwen};\node[b] (q) at (4.5,-1) {MQTT broker};\draw[->] (g) -- (gw);\draw[->] (w) -- (gw);\draw[->] (gw) -- (c);\draw[->] (gw) -- (m);\draw[->] (gw) -- (i);\draw[->] (gw) -- (a);\draw[->] (c) -- (pg);\draw[->] (m) -- (pg);\draw[->] (i) -- (ts);\draw[->] (a) -- (v);\draw[->] (q) -- (i);\end{tikzpicture}}
+\caption{Kiến trúc hệ thống}\end{figure}
+
+\subsection{Sơ đồ Gói (Package Diagram)}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{10cm}|}
+\hline
+\textbf{Gói (Package)} & \textbf{Nội dung} \\ \hline
+\endfirsthead
+\hline
+\textbf{Gói (Package)} & \textbf{Nội dung} \\ \hline
+\endhead
+\texttt{backend/gateway} & Định tuyến (routing), xác thực và phân quyền \\ \hline
+\texttt{backend/game} & Ô đất, cây trồng, kho đồ, nhiệm vụ \\ \hline
+\texttt{backend/market} & Tin đăng bán, giao dịch trao đổi, quy đổi nông sản \\ \hline
+\texttt{backend/iot} & Thu thập dữ liệu, ánh xạ thiết bị, xuất dữ liệu \\ \hline
+\texttt{clients/unity-game} & Các màn chơi (scenes), lối chơi, API client, giao diện UI \\ \hline
+\texttt{clients/web} & Các trang, thành phần giao diện (components), API client \\ \hline
+\texttt{ai} & Luồng xử lý RAG, định giá linh hoạt, API thương nhân \\ \hline
+\end{longtable}
+\todo{Chỉnh tên thư mục theo repo thật}
+
+\section{Thiết kế Cơ sở Dữ liệu}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (u) at (0,0) {User};\node[b] (p) at (4.5,1.5) {Plot};\node[b] (inv) at (4.5,0) {InventoryItem};\node[b] (o) at (4.5,-1.5) {RedemptionOrder};\node[b] (dv) at (9,1.5) {Device};\node[b] (cr) at (9,0) {CropType};\node[b] (li) at (0,-1.5) {Listing};\node[b] (sr) at (13.5,1.5) {SensorReading};\draw[->] (u) -- (p);\draw[->] (u) -- (inv);\draw[->] (u) -- (o);\draw[->] (p) -- (dv);\draw[->] (inv) -- (cr);\draw[->] (u) -- (li);\draw[->] (dv) -- (sr);\end{tikzpicture}}
+\caption{Tổng quan quan hệ thực thể (mũi tên: quan hệ một--nhiều hoặc ánh xạ)}\end{figure}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{11cm}|}
+\hline
+\textbf{Bảng} & \textbf{Các cột chính} \\ \hline
+\endfirsthead
+\hline
+\textbf{Bảng} & \textbf{Các cột chính} \\ \hline
+\endhead
+\texttt{users} & id, email, password\_hash, status \\ \hline
+\texttt{roles, user\_roles} & id, name; user\_id, role\_id \\ \hline
+\texttt{crop\_types} & id, name, growth\_time, reward\_rule \\ \hline
+\texttt{plots} & id, user\_id, crop\_type\_id, state, planted\_at \\ \hline
+\texttt{inventory\_items} & user\_id, crop\_type\_id, quantity \\ \hline
+\texttt{listings} & id, seller\_id, crop\_type\_id, quantity, price, status \\ \hline
+\texttt{trade\_offers} & id, listing\_id, buyer\_id, status \\ \hline
+\texttt{redemption\_orders} & id, user\_id, product, quantity, status, address \\ \hline
+\texttt{devices} & id, plot\_id, external\_id \\ \hline
+\texttt{sensor\_readings} & device\_id, time, temperature, humidity (hypertable) \\ \hline
+\texttt{audit\_logs} & id, actor\_id, action, time, detail \\ \hline
+\end{longtable}
+
+\section{Thiết kế Chi tiết}
+\subsection{Đăng nhập}
+\subsubsection{Sơ đồ lớp (Class Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (n0) at (0.0,0) {\textbf{AuthController}\\login()};\node[b] (n1) at (5.5,0) {\textbf{AuthService}\\authenticate(), issueToken()};\node[b] (n2) at (11.0,0) {\textbf{UserRepository}\\findByEmail()};\draw[->] (n0) -- (n1);\draw[->] (n1) -- (n2);\end{tikzpicture}}
+\caption{Các lớp xử lý đăng nhập}\end{figure}
+
+\subsubsection{Đặc tả lớp (Class Specification)}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{6cm}|}
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endfirsthead
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endhead
+AuthController & login() & Tiếp nhận yêu cầu đăng nhập \\ \hline
+AuthService & authenticate(), issueToken() & Kiểm tra thông tin xác thực và cấp token \\ \hline
+UserRepository & findByEmail() & Truy xuất dữ liệu người dùng \\ \hline
+\end{longtable}
+
+\subsubsection{Sơ đồ tuần tự (Sequence Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]\node[draw,minimum width=2.4cm] at (0,0) {Client};\draw[dashed] (0,-.3) -- (0,-5.4);\node[draw,minimum width=2.4cm] at (4,0) {AuthController};\draw[dashed] (4,-.3) -- (4,-5.4);\node[draw,minimum width=2.4cm] at (8,0) {AuthService};\draw[dashed] (8,-.3) -- (8,-5.4);\node[draw,minimum width=2.4cm] at (12,0) {Database};\draw[dashed] (12,-.3) -- (12,-5.4);\draw[->] (0,-0.8) -- node[above]{1. POST login} (4,-0.8);\draw[->] (4,-1.6) -- node[above]{2. authenticate()} (8,-1.6);\draw[->] (8,-2.4) -- node[above]{3. tìm người dùng} (12,-2.4);\draw[->,dashed] (12,-3.2) -- node[above]{4. bản ghi người dùng} (8,-3.2);\draw[->,dashed] (8,-4.0) -- node[above]{5. JWT} (4,-4.0);\draw[->,dashed] (4,-4.8) -- node[above]{6. 200 + token} (0,-4.8);\end{tikzpicture}}
+\caption{Sơ đồ tuần tự chức năng đăng nhập}\end{figure}
+
+\subsection{Lưu game và thu hoạch}
+\subsubsection{Sơ đồ lớp (Class Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (n0) at (0.0,0) {\textbf{GameController}\\plant(), water(), harvest()};\node[b] (n1) at (5.5,0) {\textbf{GameService}\\validateState()};\node[b] (n2) at (11.0,0) {\textbf{PlotRepository}\\find(), save()};\draw[->] (n0) -- (n1);\draw[->] (n1) -- (n2);\end{tikzpicture}}
+\caption{Các lớp xử lý lưu game và thu hoạch}\end{figure}
+
+\subsubsection{Đặc tả lớp (Class Specification)}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{6cm}|}
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endfirsthead
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endhead
+GameController & plant(), water(), harvest() & Các endpoint thao tác trong game \\ \hline
+GameService & validateState() & Kiểm tra quy tắc trò chơi \\ \hline
+PlotRepository & find(), save() & Truy xuất dữ liệu ô đất \\ \hline
+\end{longtable}
+
+\subsubsection{Sơ đồ tuần tự (Sequence Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]\node[draw,minimum width=2.4cm] at (0,0) {Game};\draw[dashed] (0,-.3) -- (0,-5.4);\node[draw,minimum width=2.4cm] at (4,0) {GameController};\draw[dashed] (4,-.3) -- (4,-5.4);\node[draw,minimum width=2.4cm] at (8,0) {GameService};\draw[dashed] (8,-.3) -- (8,-5.4);\node[draw,minimum width=2.4cm] at (12,0) {Database};\draw[dashed] (12,-.3) -- (12,-5.4);\draw[->] (0,-0.8) -- node[above]{1. harvest(plotId)} (4,-0.8);\draw[->] (4,-1.6) -- node[above]{2. kiểm tra} (8,-1.6);\draw[->] (8,-2.4) -- node[above]{3. đọc ô đất} (12,-2.4);\draw[->,dashed] (12,-3.2) -- node[above]{4. trạng thái ô đất} (8,-3.2);\draw[->] (8,-4.0) -- node[above]{5. cập nhật ô đất, kho đồ} (12,-4.0);\draw[->,dashed] (4,-4.8) -- node[above]{6. kết quả} (0,-4.8);\end{tikzpicture}}
+\caption{Sơ đồ tuần tự lưu game và thu hoạch}\end{figure}
+
+\subsection{Thu thập dữ liệu IoT}
+\subsubsection{Sơ đồ lớp (Class Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (n0) at (0.0,0) {\textbf{MqttSubscriber}\\onMessage()};\node[b] (n1) at (5.5,0) {\textbf{ReadingValidator}\\validate()};\node[b] (n2) at (11.0,0) {\textbf{ReadingRepository}\\insert(), query()};\draw[->] (n0) -- (n1);\draw[->] (n1) -- (n2);\end{tikzpicture}}
+\caption{Các lớp xử lý thu thập dữ liệu IoT}\end{figure}
+
+\subsubsection{Đặc tả lớp (Class Specification)}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{6cm}|}
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endfirsthead
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endhead
+MqttSubscriber & onMessage() & Tiếp nhận thông điệp MQTT \\ \hline
+ReadingValidator & validate() & Kiểm tra cấu trúc dữ liệu và loại bỏ trùng lặp \\ \hline
+ReadingRepository & insert(), query() & Truy xuất dữ liệu chuỗi thời gian \\ \hline
+\end{longtable}
+
+\subsubsection{Sơ đồ tuần tự (Sequence Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]\node[draw,minimum width=2.4cm] at (0,0) {Cảm biến};\draw[dashed] (0,-.3) -- (0,-3.8);\node[draw,minimum width=2.4cm] at (4,0) {MQTT broker};\draw[dashed] (4,-.3) -- (4,-3.8);\node[draw,minimum width=2.4cm] at (8,0) {IoTService};\draw[dashed] (8,-.3) -- (8,-3.8);\node[draw,minimum width=2.4cm] at (12,0) {TimescaleDB};\draw[dashed] (12,-.3) -- (12,-3.8);\draw[->] (0,-0.8) -- node[above]{1. gửi dữ liệu đọc} (4,-0.8);\draw[->] (4,-1.6) -- node[above]{2. chuyển tiếp} (8,-1.6);\draw[->] (8,-2.4) -- node[above]{3. xác thực, lọc trùng} (8,-2.4);\draw[->] (8,-3.2) -- node[above]{4. lưu bản ghi} (12,-3.2);\end{tikzpicture}}
+\caption{Sơ đồ tuần tự thu thập dữ liệu IoT}\end{figure}
+
+\subsection{Giao dịch trên sàn}
+\subsubsection{Sơ đồ lớp (Class Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (n0) at (0.0,0) {\textbf{MarketController}\\createListing(), acceptOffer()};\node[b] (n1) at (5.5,0) {\textbf{MarketService}\\transferItems()};\draw[->] (n0) -- (n1);\end{tikzpicture}}
+\caption{Các lớp xử lý giao dịch trên sàn}\end{figure}
+
+\subsubsection{Đặc tả lớp (Class Specification)}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{6cm}|}
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endfirsthead
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endhead
+MarketController & createListing(), acceptOffer() & Các endpoint sàn giao dịch \\ \hline
+MarketService & transferItems() & Xử lý quy tắc giao dịch \\ \hline
+\end{longtable}
+
+\subsubsection{Sơ đồ tuần tự (Sequence Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]\node[draw,minimum width=2.4cm] at (0,0) {Client};\draw[dashed] (0,-.3) -- (0,-5.4);\node[draw,minimum width=2.4cm] at (4,0) {MarketController};\draw[dashed] (4,-.3) -- (4,-5.4);\node[draw,minimum width=2.4cm] at (8,0) {MarketService};\draw[dashed] (8,-.3) -- (8,-5.4);\node[draw,minimum width=2.4cm] at (12,0) {Database};\draw[dashed] (12,-.3) -- (12,-5.4);\draw[->] (0,-0.8) -- node[above]{1. chấp nhận đề nghị} (4,-0.8);\draw[->] (4,-1.6) -- node[above]{2. acceptOffer()} (8,-1.6);\draw[->] (8,-2.4) -- node[above]{3. bắt đầu transaction} (12,-2.4);\draw[->] (8,-3.2) -- node[above]{4. chuyển vật phẩm, ghi log} (12,-3.2);\draw[->,dashed] (12,-4.0) -- node[above]{5. commit} (8,-4.0);\draw[->,dashed] (4,-4.8) -- node[above]{6. kết quả} (0,-4.8);\end{tikzpicture}}
+\caption{Sơ đồ tuần tự giao dịch trên sàn}\end{figure}
+
+\subsection{Quy đổi nông sản}
+\subsubsection{Sơ đồ lớp (Class Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (n0) at (0.0,0) {\textbf{RedemptionController}\\request(), approve(), reject()};\node[b] (n1) at (5.5,0) {\textbf{RedemptionService}\\createOrder(), refund()};\draw[->] (n0) -- (n1);\end{tikzpicture}}
+\caption{Các lớp xử lý quy đổi nông sản}\end{figure}
+
+\subsubsection{Đặc tả lớp (Class Specification)}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{6cm}|}
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endfirsthead
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endhead
+RedemptionController & request(), approve(), reject() & Các endpoint quy đổi nông sản \\ \hline
+RedemptionService & createOrder(), refund() & Xử lý cơ chế khóa và quy tắc đơn hàng \\ \hline
+\end{longtable}
+
+\subsubsection{Sơ đồ tuần tự (Sequence Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]\node[draw,minimum width=2.4cm] at (0,0) {Client};\draw[dashed] (0,-.3) -- (0,-5.4);\node[draw,minimum width=2.4cm] at (4,0) {RedemptionService};\draw[dashed] (4,-.3) -- (4,-5.4);\node[draw,minimum width=2.4cm] at (8,0) {Redis};\draw[dashed] (8,-.3) -- (8,-5.4);\node[draw,minimum width=2.4cm] at (12,0) {Database};\draw[dashed] (12,-.3) -- (12,-5.4);\draw[->] (0,-0.8) -- node[above]{1. yêu cầu quy đổi} (4,-0.8);\draw[->] (4,-1.6) -- node[above]{2. xin khóa (lock)} (8,-1.6);\draw[->,dashed] (8,-2.4) -- node[above]{3. đã khóa} (4,-2.4);\draw[->] (4,-3.2) -- node[above]{4. trừ vật phẩm, tạo đơn} (12,-3.2);\draw[->] (4,-4.0) -- node[above]{5. giải phóng khóa} (8,-4.0);\draw[->,dashed] (4,-4.8) -- node[above]{6. đơn chờ duyệt} (0,-4.8);\end{tikzpicture}}
+\caption{Sơ đồ tuần tự quy đổi nông sản}\end{figure}
+
+\subsection{Thương nhân AI}
+\subsubsection{Sơ đồ lớp (Class Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (n0) at (0.0,0) {\textbf{MerchantRouter}\\ask()};\node[b] (n1) at (5.5,0) {\textbf{RagPipeline}\\retrieve()};\node[b] (n2) at (11.0,0) {\textbf{PricingEngine}\\price()};\node[b] (n3) at (16.5,0) {\textbf{FallbackHandler}\\respond()};\draw[->] (n0) -- (n1);\draw[->] (n1) -- (n2);\draw[->] (n2) -- (n3);\end{tikzpicture}}
+\caption{Các lớp xử lý thương nhân AI}\end{figure}
+
+\subsubsection{Đặc tả lớp (Class Specification)}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{6cm}|}
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endfirsthead
+\hline
+\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\endhead
+MerchantRouter & ask() & Endpoint FastAPI \\ \hline
+RagPipeline & retrieve() & Tìm kiếm vector (vector search) \\ \hline
+PricingEngine & price() & Tính giá theo cung và cầu \\ \hline
+FallbackHandler & respond() & Phản hồi dự phòng khi hết thời gian chờ (timeout) \\ \hline
+\end{longtable}
+
+\subsubsection{Sơ đồ tuần tự (Sequence Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]\node[draw,minimum width=2.4cm] at (0,0) {Game};\draw[dashed] (0,-.3) -- (0,-5.4);\node[draw,minimum width=2.4cm] at (4,0) {AI API};\draw[dashed] (4,-.3) -- (4,-5.4);\node[draw,minimum width=2.4cm] at (8,0) {ChromaDB};\draw[dashed] (8,-.3) -- (8,-5.4);\node[draw,minimum width=2.4cm] at (12,0) {Qwen};\draw[dashed] (12,-.3) -- (12,-5.4);\draw[->] (0,-0.8) -- node[above]{1. ask(crop)} (4,-0.8);\draw[->] (4,-1.6) -- node[above]{2. truy xuất ngữ cảnh} (8,-1.6);\draw[->,dashed] (8,-2.4) -- node[above]{3. tài liệu liên quan} (4,-2.4);\draw[->] (4,-3.2) -- node[above]{4. sinh câu trả lời} (12,-3.2);\draw[->,dashed] (12,-4.0) -- node[above]{5. câu trả lời} (4,-4.0);\draw[->,dashed] (4,-4.8) -- node[above]{6. lời khuyên + giá} (0,-4.8);\end{tikzpicture}}
+\caption{Sơ đồ tuần tự thương nhân AI}\end{figure}
