@@ -26,29 +26,13 @@ Chương này trình bày thiết kế đề xuất của hệ thống. Tên cá
 \todo{Chỉnh tên thư mục theo repo thật}
 
 \section{Thiết kế Cơ sở Dữ liệu}
-\begin{figure}[H]\centering
-\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (u) at (0,0) {User};\node[b] (p) at (4.5,1.5) {Plot};\node[b] (inv) at (4.5,0) {InventoryItem};\node[b] (o) at (4.5,-1.5) {RedemptionOrder};\node[b] (dv) at (9,1.5) {Device};\node[b] (cr) at (9,0) {CropType};\node[b] (li) at (0,-1.5) {Listing};\node[b] (sr) at (13.5,1.5) {SensorReading};\draw[->] (u) -- (p);\draw[->] (u) -- (inv);\draw[->] (u) -- (o);\draw[->] (p) -- (dv);\draw[->] (inv) -- (cr);\draw[->] (u) -- (li);\draw[->] (dv) -- (sr);\end{tikzpicture}}
-\caption{Tổng quan quan hệ thực thể (mũi tên: quan hệ một--nhiều hoặc ánh xạ)}\end{figure}
-
-\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{11cm}|}
-\hline
-\textbf{Bảng} & \textbf{Các cột chính} \\ \hline
-\endfirsthead
-\hline
-\textbf{Bảng} & \textbf{Các cột chính} \\ \hline
-\endhead
-\texttt{users} & id, email, password\_hash, status \\ \hline
-\texttt{roles, user\_roles} & id, name; user\_id, role\_id \\ \hline
-\texttt{crop\_types} & id, name, growth\_time, reward\_rule \\ \hline
-\texttt{plots} & id, user\_id, crop\_type\_id, state, planted\_at \\ \hline
-\texttt{inventory\_items} & user\_id, crop\_type\_id, quantity \\ \hline
-\texttt{listings} & id, seller\_id, crop\_type\_id, quantity, price, status \\ \hline
-\texttt{trade\_offers} & id, listing\_id, buyer\_id, status \\ \hline
-\texttt{redemption\_orders} & id, user\_id, product, quantity, status, address \\ \hline
-\texttt{devices} & id, plot\_id, external\_id \\ \hline
-\texttt{sensor\_readings} & device\_id, time, temperature, humidity (hypertable) \\ \hline
-\texttt{audit\_logs} & id, actor\_id, action, time, detail \\ \hline
-\end{longtable}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=0.75\textheight, keepaspectratio]{images/diagrams/Cronks_ERD.png}
+    \caption{Cơ sở dữ liệu}
+    \label{fig:db-erd-crow}
+\end{figure}
+\FloatBarrier
 
 \section{Thiết kế Chi tiết}
 \subsection{Đăng nhập}
@@ -71,9 +55,12 @@ UserRepository & findByEmail() & Truy xuất dữ liệu người dùng \\ \hlin
 \end{longtable}
 
 \subsubsection{Sơ đồ tuần tự (Sequence Diagram)}
-\begin{figure}[H]\centering
-\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]\node[draw,minimum width=2.4cm] at (0,0) {Client};\draw[dashed] (0,-.3) -- (0,-5.4);\node[draw,minimum width=2.4cm] at (4,0) {AuthController};\draw[dashed] (4,-.3) -- (4,-5.4);\node[draw,minimum width=2.4cm] at (8,0) {AuthService};\draw[dashed] (8,-.3) -- (8,-5.4);\node[draw,minimum width=2.4cm] at (12,0) {Database};\draw[dashed] (12,-.3) -- (12,-5.4);\draw[->] (0,-0.8) -- node[above]{1. POST login} (4,-0.8);\draw[->] (4,-1.6) -- node[above]{2. authenticate()} (8,-1.6);\draw[->] (8,-2.4) -- node[above]{3. tìm người dùng} (12,-2.4);\draw[->,dashed] (12,-3.2) -- node[above]{4. bản ghi người dùng} (8,-3.2);\draw[->,dashed] (8,-4.0) -- node[above]{5. JWT} (4,-4.0);\draw[->,dashed] (4,-4.8) -- node[above]{6. 200 + token} (0,-4.8);\end{tikzpicture}}
-\caption{Sơ đồ tuần tự chức năng đăng nhập}\end{figure}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=0.75\textheight, keepaspectratio]{images/diagrams/Cronks-LoginSequence.png}
+    \caption{Sơ đồ tuần tự chức năng đăng nhập}
+\end{figure}
+\FloatBarrier
 
 \subsection{Lưu game và thu hoạch}
 \subsubsection{Sơ đồ lớp (Class Diagram)}
@@ -95,9 +82,12 @@ PlotRepository & find(), save() & Truy xuất dữ liệu ô đất \\ \hline
 \end{longtable}
 
 \subsubsection{Sơ đồ tuần tự (Sequence Diagram)}
-\begin{figure}[H]\centering
-\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]\node[draw,minimum width=2.4cm] at (0,0) {Game};\draw[dashed] (0,-.3) -- (0,-5.4);\node[draw,minimum width=2.4cm] at (4,0) {GameController};\draw[dashed] (4,-.3) -- (4,-5.4);\node[draw,minimum width=2.4cm] at (8,0) {GameService};\draw[dashed] (8,-.3) -- (8,-5.4);\node[draw,minimum width=2.4cm] at (12,0) {Database};\draw[dashed] (12,-.3) -- (12,-5.4);\draw[->] (0,-0.8) -- node[above]{1. harvest(plotId)} (4,-0.8);\draw[->] (4,-1.6) -- node[above]{2. kiểm tra} (8,-1.6);\draw[->] (8,-2.4) -- node[above]{3. đọc ô đất} (12,-2.4);\draw[->,dashed] (12,-3.2) -- node[above]{4. trạng thái ô đất} (8,-3.2);\draw[->] (8,-4.0) -- node[above]{5. cập nhật ô đất, kho đồ} (12,-4.0);\draw[->,dashed] (4,-4.8) -- node[above]{6. kết quả} (0,-4.8);\end{tikzpicture}}
-\caption{Sơ đồ tuần tự lưu game và thu hoạch}\end{figure}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=0.75\textheight, keepaspectratio]{images/diagrams/Cronks-HarvestCropSequence.png}
+    \caption{Sơ đồ tuần tự lưu game và thu hoạch}
+\end{figure}
+\FloatBarrier
 
 \subsection{Thu thập dữ liệu IoT}
 \subsubsection{Sơ đồ lớp (Class Diagram)}

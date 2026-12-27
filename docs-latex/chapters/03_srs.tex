@@ -50,7 +50,8 @@ UC-16 & Gửi dữ liệu đọc từ cảm biến & Thiết bị IoT \\ \hline
 \todo{Thêm use case diagram (images/diagrams) nếu giảng viên yêu cầu hình}
 
 \section{Yêu cầu Chức năng}
-\subsection{Luồng Màn hình (Screen Flow)}
+\subsection{Tổng quan về chức năng hệ thống}
+\subsubsection {Luồng màn hình của Trình quản lý ứng dụng web}
 \begin{figure}[H]\centering
 \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (l) at (0,0) {Đăng nhập};\node[b] (h) at (4.5,0) {Nông trại};\node[b] (v) at (9,2) {Chi tiết ô đất};\node[b] (m) at (9,0.5) {Thương nhân AI};\node[b] (k) at (9,-1) {Sàn giao dịch};\node[b] (r) at (9,-2.5) {Quy đổi};\draw[->] (l) -- (h);\draw[->] (h) -- (v);\draw[->] (h) -- (m);\draw[->] (h) -- (k);\draw[->] (h) -- (r);\end{tikzpicture}}
 \caption{Luồng màn hình trò chơi}\end{figure}
@@ -58,6 +59,14 @@ UC-16 & Gửi dữ liệu đọc từ cảm biến & Thiết bị IoT \\ \hline
 \begin{figure}[H]\centering
 \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (l) at (0,0) {Đăng nhập};\node[b] (d) at (4.5,1.5) {Bảng điều khiển\\nông dân};\node[b] (e) at (9,1.5) {Biểu đồ, xuất dữ liệu};\node[b] (k) at (4.5,0) {Sàn giao dịch};\node[b] (c) at (9,0) {Giỏ hàng, đơn hàng};\node[b] (a) at (4.5,-1.5) {Quản trị};\node[b] (u) at (9,-1.5) {Người dùng, cấu hình,\\phê duyệt};\draw[->] (l) -- (d);\draw[->] (d) -- (e);\draw[->] (l) -- (k);\draw[->] (k) -- (c);\draw[->] (l) -- (a);\draw[->] (a) -- (u);\end{tikzpicture}}
 \caption{Luồng màn hình cổng thông tin web}\end{figure}
+\subsubsection {Mô tả màn hình Trình quản lý ứng dụng web}
+\subsubsection {Entity Relationship Diagrams}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/diagrams/Cronks-ERD-Chen.png}
+    \caption{Entity Relationship Diagrams Chen's notation}
+    \label{fig:erd-chen}
+\end{figure}
 
 \subsection{Mô tả Màn hình}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{3cm}|>{\raggedright\arraybackslash}p{8cm}|}
