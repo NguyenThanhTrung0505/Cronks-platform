@@ -820,7 +820,8 @@ paths:
             summary: Chỉ số cảm biến mới nhất của ô thật đã kết nối
             x-status: baseline
             description: |
-                `plotId` là ID của **ô ảo** (xác nhận lại với S5, đang ghi "ID path cần xác nhận").
+                `plotId` là ID của **ô thật** (DEC-20261216-04). Người chơi chỉ xem được ô thật đang liên kết
+                với ít nhất một ô ảo của mình, nông dân chỉ xem ô mình phụ trách, admin xem mọi ô.
                 `availability` tính lúc đọc, độc lập với `deviceStatus`.
             parameters:
                 - $ref: "#/components/parameters/PlotId"
@@ -841,6 +842,108 @@ paths:
                     $ref: "#/components/responses/Forbidden"
                 "404":
                     $ref: "#/components/responses/NotFound"
+
+    /iot/plots/{plotId}/readings:
+        get:
+            tags: [IoT]
+            summary: Lịch sử một chỉ số của ô thật, lấy trung bình theo bucket
+            x-status: proposed
+            description: |
+                `plotId` và quyền xem giống `/iot/plots/{plotId}/latest`. Khoảng thời gian là `[from, to)`.
+                `measuredAt` là thời điểm bắt đầu bucket. Bucket không có số đo thì không xuất hiện.
+                Trả trọn chuỗi trong một phản hồi, tối đa 10000 điểm (quá thì 400).
+            parameters:
+                - $ref: "#/components/parameters/PlotId"
+                - name: metric
+                  in: query
+                  required: true
+                  schema:
+                      $ref: "#/components/schemas/SensorMetric"
+                - $ref: "#/components/parameters/From"
+                - $ref: "#/components/parameters/To"
+                - name: bucket
+                  in: query
+                  schema:
+                      type: string
+                      enum: ["1m", "15m", "1h"]
+                      default: "15m"
+            responses:
+                "200":
+                    description: Chuỗi số đo tăng dần theo thời gian
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [data]
+                                properties:
+                                    data:
+                                        $ref: "#/components/schemas/PlotReadingHistory"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+
+    /iot/export:
+        get:
+            tags: [IoT]
+            summary: Tải số đo gốc dạng CSV hoặc JSON (farmer, admin)
+            x-status: proposed
+            description: |
+                Nông dân chỉ xuất được ô mình phụ trách, admin xuất được mọi ô, người chơi nhận 403.
+                Khoảng thời gian là `[from, to)`, giờ trong tệp là UTC.
+                Không có số đo thì trả 404. Quá 100000 số đo thì trả 422, không cắt bớt dữ liệu.
+            parameters:
+                - name: format
+                  in: query
+                  required: true
+                  schema:
+                      type: string
+                      enum: [csv, json]
+                - $ref: "#/components/parameters/From"
+                - $ref: "#/components/parameters/To"
+                - name: plotId
+                  in: query
+                  description: ID ô thật. Bỏ trống để lấy mọi ô trong phạm vi của người gọi.
+                  schema:
+                      type: string
+                      format: uuid
+                - name: metric
+                  in: query
+                  description: Bỏ trống để lấy mọi chỉ số.
+                  schema:
+                      $ref: "#/components/schemas/SensorMetric"
+            responses:
+                "200":
+                    description: Tệp tải xuống, không bọc trong envelope
+                    headers:
+                        Content-Disposition:
+                            schema:
+                                type: string
+                                example: attachment; filename=cronks-iot-2026-12-27T0000Z-2026-12-28T0000Z.csv
+                    content:
+                        text/csv:
+                            schema:
+                                type: string
+                            example: |
+                                measured_at_utc,plot_code,plot_name,device_code,metric,value,unit,quality,simulated
+                                2026-12-27T01:00:00.000Z,PLOT-A1,Luống A1,MOCK-A1-01,temperature,28.1,C,good,true
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SensorExport"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+                "422":
+                    $ref: "#/components/responses/BusinessRule"
 
     # ===================== TBD SKELETONS =====================
     /market/listings:
@@ -948,6 +1051,22 @@ components:
             schema:
                 type: string
                 format: uuid
+        From:
+            name: from
+            in: query
+            required: true
+            description: Mốc đầu, ISO 8601 (tính cả mốc này)
+            schema:
+                type: string
+                format: date-time
+        To:
+            name: to
+            in: query
+            required: true
+            description: Mốc cuối, ISO 8601 (không tính mốc này), phải sau `from`
+            schema:
+                type: string
+                format: date-time
         QuestId:
             name: questId
             in: path
@@ -2083,6 +2202,10 @@ components:
                     nullable: true
                     description: Cây của batch đang growing (nếu có). Ô mapped chỉ được gieo đúng cây này.
 
+        SensorMetric:
+            type: string
+            enum: [temperature, humidity, soil_moisture, light, ph, ec]
+
         SensorReading:
             type: object
             required: [metric, availability]
@@ -2104,6 +2227,9 @@ components:
                 availability:
                     type: string
                     enum: [live, stale, no_data]
+                simulated:
+                    type: boolean
+                    description: Số đo từ thiết bị giả lập, giao diện phải gắn nhãn
 
         PlotLatestReadings:
             type: object
@@ -2112,6 +2238,8 @@ components:
                 virtualPlotId:
                     type: string
                     format: uuid
+                    nullable: true
+                    description: Ô ảo của người gọi đang liên kết với ô thật này (slot nhỏ nhất). null với nông dân và admin.
                 physicalPlotId:
                     type: string
                     format: uuid
@@ -2127,3 +2255,86 @@ components:
                     type: array
                     items:
                         $ref: "#/components/schemas/SensorReading"
+
+        PlotReadingHistory:
+            type: object
+            required: [virtualPlotId, physicalPlotId, metric, unit, bucket, from, to, readings]
+            properties:
+                virtualPlotId:
+                    type: string
+                    format: uuid
+                    nullable: true
+                physicalPlotId:
+                    type: string
+                    format: uuid
+                metric:
+                    $ref: "#/components/schemas/SensorMetric"
+                unit:
+                    type: string
+                    example: "%"
+                bucket:
+                    type: string
+                    enum: ["1m", "15m", "1h"]
+                from:
+                    type: string
+                    format: date-time
+                to:
+                    type: string
+                    format: date-time
+                readings:
+                    type: array
+                    items:
+                        type: object
+                        required: [measuredAt, value, unit, simulated]
+                        properties:
+                            measuredAt:
+                                type: string
+                                format: date-time
+                            value:
+                                type: number
+                            unit:
+                                type: string
+                            simulated:
+                                type: boolean
+
+        SensorExport:
+            type: object
+            required: [from, to, timezone, count, readings]
+            properties:
+                from:
+                    type: string
+                    format: date-time
+                to:
+                    type: string
+                    format: date-time
+                timezone:
+                    type: string
+                    enum: [UTC]
+                count:
+                    type: integer
+                readings:
+                    type: array
+                    items:
+                        type: object
+                        properties:
+                            measuredAt:
+                                type: string
+                                format: date-time
+                            plotCode:
+                                type: string
+                            plotName:
+                                type: string
+                            deviceCode:
+                                type: string
+                                nullable: true
+                            metric:
+                                $ref: "#/components/schemas/SensorMetric"
+                            value:
+                                type: number
+                            unit:
+                                type: string
+                            quality:
+                                type: string
+                                enum: [good, suspect, estimated]
+                            simulated:
+                                type: boolean

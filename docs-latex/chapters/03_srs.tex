@@ -136,7 +136,7 @@ Quản trị (Admin) & & & X \\ \hline
 \hline
 \textbf{Chức năng} & \textbf{Mô tả} \\ \hline
 \endhead
-Thu thập dữ liệu cảm biến & Xác thực thông điệp MQTT, loại bỏ bản ghi trùng lặp và lưu trữ dữ liệu chuỗi thời gian (time series). \\ \hline
+Thu thập dữ liệu cảm biến & Xác thực thông điệp MQTT, loại bỏ bản ghi trùng lặp bằng Redis và khóa chính, ánh xạ thiết bị sang ô đất thật, lưu dữ liệu chuỗi thời gian (time series) vào TimescaleDB. Thông điệp lỗi được ghi lại kèm lý do. \\ \hline
 Sinh trưởng cây trồng & Cập nhật trạng thái phát triển của cây theo thời gian và các thao tác chăm sóc. \\ \hline
 Định giá linh hoạt & Tính toán giá cả tự động dựa trên cung và cầu. \\ \hline
 Phát hiện dữ liệu lỗi thời & Gắn cờ cảnh báo cho các ô đất không có dữ liệu mới và tự động thử kết nối lại. \\ \hline
@@ -184,8 +184,9 @@ Kết quả & Trạng thái ô đất và kho đồ được lưu lại; thao t�
 \endhead
 Mã chức năng & F-03 \\ \hline
 Tác nhân kích hoạt & Có dữ liệu đọc mới gửi về hoặc người dùng mở màn hình \\ \hline
-Xử lý & Hiển thị nhiệt độ, độ ẩm mới nhất cùng thời điểm cập nhật. \\ \hline
-Kết quả & Dữ liệu cũ/lỗi thời sẽ được gắn cờ cảnh báo (MSG03). \\ \hline
+Quyền xem & Người chơi có ô ảo liên kết với ô đất thật; nông dân phụ trách ô; quản trị viên xem mọi ô. \\ \hline
+Xử lý & Hiển thị giá trị mới nhất của từng chỉ số kèm đơn vị, thời điểm đo (UTC) và biểu đồ lịch sử theo phút, 15 phút hoặc giờ. Nhiều thiết bị cùng đo một chỉ số thì lấy lần đo mới nhất. \\ \hline
+Kết quả & Mỗi chỉ số có một trạng thái: \texttt{live} (mới), \texttt{stale} (quá ngưỡng thời gian cấu hình, mặc định 600 giây, hiển thị MSG03) hoặc \texttt{no\_data} (chưa từng có số đo, không thay bằng 0). Số đo từ thiết bị giả lập được đánh dấu riêng. \\ \hline
 \end{longtable}
 \todo{Chèn ảnh màn hình khi giao diện hoàn thành}
 
@@ -198,9 +199,10 @@ Kết quả & Dữ liệu cũ/lỗi thời sẽ được gắn cờ cảnh báo 
 \textbf{Hạng mục} & \textbf{Chi tiết} \\ \hline
 \endhead
 Mã chức năng & F-04 \\ \hline
-Tác nhân kích hoạt & Nông dân chọn khu vườn và khoảng thời gian \\ \hline
-Xử lý & Tổng hợp và tạo tệp dữ liệu định dạng CSV hoặc JSON. \\ \hline
-Kết quả & Tệp được tải xuống; nếu khoảng thời gian không có dữ liệu thì hiển thị MSG04. \\ \hline
+Tác nhân kích hoạt & Nông dân hoặc quản trị viên chọn khoảng thời gian, có thể chọn thêm ô đất và chỉ số \\ \hline
+Quyền xuất & Nông dân chỉ xuất được ô mình phụ trách; quản trị viên xuất được mọi ô; người chơi bị từ chối. \\ \hline
+Xử lý & Tạo tệp CSV hoặc JSON chứa số đo gốc, thời gian theo UTC. Tệp CSV mở được bằng Excel với tiếng Việt và vô hiệu hóa nội dung có dạng công thức. \\ \hline
+Kết quả & Tệp được tải xuống. Khoảng thời gian không có dữ liệu thì hiển thị MSG04; vượt quá 100.000 số đo thì yêu cầu thu hẹp phạm vi, không cắt bớt dữ liệu. \\ \hline
 \end{longtable}
 \todo{Chèn ảnh màn hình khi giao diện hoàn thành}
 
@@ -303,7 +305,7 @@ BR-03 & Số lượng vật phẩm trong kho đồ không bao giờ được nh�
 BR-04 & Mỗi đơn quy đổi chỉ được xử lý một lần; các yêu cầu đồng thời phải được tuần tự hóa bằng cơ chế khóa (lock). \\ \hline
 BR-05 & Các đơn quy đổi bị từ chối phải hoàn trả lại đầy đủ số vật phẩm đã khấu trừ. \\ \hline
 BR-06 & Hoạt động quy đổi bị giới hạn theo các hạn mức do quản trị viên cấu hình. \\ \hline
-BR-07 & Các bản ghi dữ liệu cảm biến bị trùng khóa (duplicate key) sẽ bị bỏ qua. \\ \hline
+BR-07 & Các bản ghi dữ liệu cảm biến bị trùng khóa (duplicate key) sẽ bị bỏ qua, giữ bản ghi đầu tiên. Số đo đến muộn được lưu vào lịch sử nhưng không thay thế số đo mới nhất. \\ \hline
 BR-08 & Mọi thay đổi của quản trị viên và thao tác quy đổi đều phải được ghi nhật ký. \\ \hline
 \end{longtable}
 
