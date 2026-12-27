@@ -1,0 +1,142 @@
+\chapter{Giới thiệu dự án}
+\section{Tổng quan}
+\subsection{Thông tin dự án}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{11cm}|}
+\hline
+\rowcolor{blue!10}
+\textbf{Hạng mục} & \textbf{Thông tin chi tiết} \\ \hline
+\endfirsthead
+\hline
+\textbf{Hạng mục} & \textbf{Thông tin chi tiết} \\ \hline
+\endhead
+Tên dự án & Cronks Platform \\ \hline
+Loại sản phẩm & Trò chơi di động (Android), cổng thông tin web, hệ thống dịch vụ backend, dịch vụ AI, tích hợp IoT \\ \hline
+Thời gian thực hiện & 10 tuần, 5 sprint \\ \hline
+\end{longtable}
+
+\subsection{Thành viên dự án}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{8cm}|>{\raggedright\arraybackslash}p{3cm}|}
+\hline
+\rowcolor{blue!10}
+\textbf{Họ và tên} & \textbf{Vai trò} & \textbf{Mã số sinh viên} \\ \hline
+\endfirsthead
+\hline
+\textbf{Họ và tên} & \textbf{Vai trò} & \textbf{Mã số sinh viên} \\ \hline
+\endhead
+Nguyễn Thanh Sang & Lập trình viên AI, điều phối tài liệu & 075206016115 \\ \hline
+Nguyễn Thành Trung & Lập trình viên Backend (các dịch vụ cốt lõi), DevOps & 080206002956 \\ \hline
+Bùi Sỹ Kiệt & Lập trình viên Backend (IoT, sàn giao dịch) & 052206017512 \\ \hline
+Nguyễn Thành Trung & Lập trình viên Unity (lối chơi/gameplay) & 056206000686 \\ \hline
+Huỳnh Ngọc Công & Lập trình viên Unity (kết nối mạng, giao diện UI) & 2251120404 \\ \hline
+Nguyễn Thanh Sang & Lập trình viên Web & 087206001975 \\ \hline
+\end{longtable}
+
+\section{Bối cảnh sản phẩm}
+\begin{adjustwidth}{1cm}{0cm}
+\setlength{\parskip}{0.3cm}
+\setlength{\parindent}{0pt}
+Với sự phát triển của công nghệ kỹ thuật số, trò chơi điện tử có thể mang đến những trải nghiệm học tập tương tác vượt xa mục đích giải trí, trong khi IoT hỗ trợ giám sát quá trình sinh trưởng của cây trồng và nâng cao hiệu quả canh tác. Tuy nhiên, giới trẻ hiện nay có thể có ít cơ hội trải nghiệm hoạt động nông nghiệp thực tế và tìm hiểu cách các sản phẩm nông nghiệp được tạo ra.
+
+Để giải quyết vấn đề này, chúng tôi đề xuất một trò chơi nông trại tích hợp IoT, kết nối các hoạt động canh tác trong môi trường ảo với một trang trại thực tế được trang bị các cảm biến IoT. Người chơi có thể gieo trồng, chăm sóc và thu hoạch cây trồng ảo, đồng thời theo dõi dữ liệu từ trang trại thực tế để nắm bắt điều kiện sinh trưởng thực tế của cây trồng.
+
+Dựa trên tiến độ trong trò chơi và tình trạng sẵn có của nông sản tại trang trại thực tế, người chơi có thể nhận được phần thưởng ảo và các sản phẩm nông nghiệp thật. Người chơi cũng có thể trao đổi hàng hóa thông qua một sàn giao dịch trực tuyến chung và đổi các vật phẩm ảo đủ điều kiện thành sản phẩm thực tế theo quy tắc phần thưởng của hệ thống.
+
+Ngoài ra, một trợ lý AI sẽ phân tích xu hướng thị trường, hoạt động giao dịch của người chơi và tiềm năng của từng trang trại để xác định giá sản phẩm, đề xuất các loại cây trồng phù hợp và hỗ trợ người chơi đưa ra những quyết định tốt hơn trong quá trình canh tác và giao dịch.
+\end{adjustwidth}
+\section{Các hệ thống hiện có}
+
+\subsection{Shopee Farm}
+\begin{itemize}
+    \item \textbf{Liên kết:} \url{https://shopee.vn} (tích hợp trong ứng dụng Shopee)
+    \item \textbf{Mô tả:} Mini-game nông trại tích hợp sẵn trong ứng dụng thương mại điện tử Shopee, cho phép người dùng trồng và tưới cây ảo hằng ngày để nhận phần thưởng.
+    \item \textbf{Đối tượng sử dụng:} Người chơi (người dùng Shopee), bộ phận vận hành/tiếp thị.
+    \item \textbf{Tính năng chính:}
+    \begin{itemize}
+        \item Gieo hạt, tưới nước và chăm sóc cây ảo theo mốc thời gian.
+        \item Đổi thành quả thu hoạch lấy Shopee Xu, mã giảm giá và voucher khuyến mãi.
+        \item Tương tác xã hội qua việc tưới cây giúp bạn bè để nhận thêm lượt tưới.
+    \end{itemize}
+    \item \textbf{Ưu điểm:}
+    \begin{itemize}
+        \item Giao diện trực quan, dễ tiếp cận ngay trên một ứng dụng mua sắm phổ biến.
+        \item Cơ chế thưởng thiết thực, giúp giữ chân và tăng tương tác người dùng.
+    \end{itemize}
+    \item \textbf{Nhược điểm:}
+    \begin{itemize}
+        \item Bản chất thiên về tính năng tiếp thị/khuyến mãi hơn là trải nghiệm canh tác chuyên sâu.
+        \item Không kết nối hay hiển thị dữ liệu cảm biến IoT từ vườn trồng thực tế.
+        \item Không có sàn giao dịch nông sản hay trợ lý AI tư vấn canh tác.
+    \end{itemize}
+\end{itemize}
+
+\subsection{FarmVille và các trò chơi nông trại tương tự}
+\begin{itemize}
+    \item \textbf{Liên kết:} \url{https://play.google.com/store/apps/details?id=com.zynga.FarmVille2CountryEscape&hl=vi&gl=EG}
+    \item \textbf{Mô tả:} Nhóm các trò chơi giải trí nhẹ nhàng (casual games) mô phỏng việc xây dựng, quản lý và phát triển nông trại hoàn toàn trong môi trường ảo.
+    \item \textbf{Đối tượng sử dụng:} Người chơi game giải trí (casual gamers).
+    \item \textbf{Tính năng chính:}
+    \begin{itemize}
+        \item Gieo trồng, chăm sóc, thu hoạch cây trồng và chăn nuôi.
+        \item Hệ thống nhiệm vụ, lên cấp và giao dịch vật phẩm giữa người chơi với nhau.
+        \item Chế biến nông sản ảo và trang trí, mở rộng quy mô trang trại.
+    \end{itemize}
+    \item \textbf{Ưu điểm:}
+    \begin{itemize}
+        \item Lối chơi phong phú, đồ họa sinh động và có tính cộng đồng cao.
+        \item Dễ triển khai, không phụ thuộc vào phần cứng hay điều kiện sản xuất ngoài đời thực.
+    \end{itemize}
+    \item \textbf{Nhược điểm:}
+    \begin{itemize}
+        \item Toàn bộ cây trồng, quá trình sinh trưởng và phần thưởng đều thuần ảo.
+        \item Thiếu sự liên kết với dữ liệu môi trường thực tế từ cảm biến IoT.
+        \item Không hỗ trợ quy đổi thành quả trong game thành sản phẩm nông nghiệp thật.
+    \end{itemize}
+\end{itemize}
+
+\section{Cơ hội kinh doanh}
+Một trò chơi được kết nối với các vườn trồng thực tế sẽ mở ra kênh tiếp cận mới giúp nông dân giới thiệu và phân phối sản phẩm trực tiếp đến người tiêu dùng. Ở chiều ngược lại, người chơi có thể theo dõi sát sao quy trình chăm sóc cây trồng và nhận về những sản phẩm nông nghiệp thật.
+
+\section{Tầm nhìn sản phẩm phần mềm}
+Hướng đến những người chơi yêu thích thể loại game nông trại và muốn trải nghiệm sự kết nối với nông nghiệp thực tế, cũng như các nông hộ mong muốn gia tăng tương tác với khách hàng, Cronks là nền tảng kết hợp giữa trò chơi nông trại di động, dữ liệu IoT thời gian thực, sàn giao dịch và thương nhân AI. Khác với các trò chơi thuần ảo, phần thưởng thu hoạch trên Cronks tương ứng với các sản phẩm nông sản thực tế.
+
+\section{Phạm vi và Giới hạn dự án}
+\subsection{Các tính năng chính}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{13cm}|}
+\hline
+\rowcolor{blue!10}
+\textbf{Mã} & \textbf{Tính năng} \\ \hline
+\endfirsthead
+\hline
+\textbf{Mã} & \textbf{Tính năng} \\ \hline
+\endhead
+FE-01 & Quản lý tài khoản, xác thực và phân quyền dựa trên vai trò (RBAC) \\ \hline
+FE-02 & Gieo trồng, tưới nước, theo dõi phát triển và thu hoạch trên trò chơi Android \\ \hline
+FE-03 & Quản lý kho đồ (inventory) và lưu trữ tiến trình chơi game \\ \hline
+FE-04 & Hiển thị dữ liệu cảm biến IoT theo từng ô đất trên cả trò chơi và nền tảng web \\ \hline
+FE-05 & Bảng điều khiển dành cho nông dân (dashboard) với biểu đồ trực quan và xuất dữ liệu CSV/JSON \\ \hline
+FE-06 & Đăng tin trên sàn giao dịch, đề nghị trao đổi và xem lịch sử giao dịch \\ \hline
+FE-07 & Quy đổi nông sản thực tế kèm quy trình duyệt của quản trị viên và theo dõi trạng thái giao hàng \\ \hline
+FE-08 & Thương nhân AI: gợi ý cây trồng và định giá linh hoạt \\ \hline
+FE-09 & Hệ thống nhiệm vụ NPC và hướng dẫn cho người chơi mới \\ \hline
+FE-10 & Quản trị người dùng, danh mục cây trồng, quy tắc phần thưởng, ngưỡng cảm biến và thiết bị IoT \\ \hline
+\end{longtable}
+
+\subsection{Giới hạn và Loại trừ}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{13cm}|}
+\hline
+\rowcolor{blue!10}
+\textbf{Mã} & \textbf{Giới hạn} \\ \hline
+\endfirsthead
+\hline
+\textbf{Mã} & \textbf{Giới hạn} \\ \hline
+\endhead
+LI-01 & Ứng dụng trò chơi (game client) hiện chỉ hỗ trợ nền tảng Android. \\ \hline
+LI-02 & Hệ thống không tích hợp cổng thanh toán trực tuyến. \\ \hline
+LI-03 & Phần cứng và nền tảng IoT do bên thứ ba (giảng viên hoặc bên khác) cung cấp; dữ liệu cảm biến giả lập (mock sensors) sẽ được sử dụng khi thiết bị thật chưa sẵn sàng. \\ \hline
+LI-04 & Kết quả từ AI chỉ mang tính chất tham khảo/tư vấn; hệ thống sẽ trả về kết quả dự phòng (fallback) trong trường hợp mô hình không khả dụng. \\ \hline
+LI-05 & Hệ thống không tích hợp API đơn vị vận chuyển bên thứ ba; trạng thái giao nông sản được cập nhật thủ công bởi nông dân hoặc quản trị viên. \\ \hline
+LI-06 & Tích hợp IoT chỉ dừng ở mức giám sát dữ liệu một chiều, chưa hỗ trợ điều khiển tự động thiết bị phần cứng thực tế (bơm nước, hệ thống tưới). \\ \hline
+LI-07 & Trò chơi yêu cầu kết nối Internet để đồng bộ dữ liệu, chưa hỗ trợ chế độ chơi ngoại tuyến (offline). \\ \hline
+LI-08 & Hệ thống được triển khai trên hạ tầng máy chủ đơn lẻ (single-node) hoặc gói miễn phí phục vụ mục đích demo học thuật; chưa hỗ trợ cân bằng tải (load balancing), tự động mở rộng (auto-scaling) hay dự phòng lỗi (failover). \\ \hline
+LI-09 & Hiệu năng hệ thống và luồng dữ liệu cảm biến IoT chỉ đáp ứng quy mô thử nghiệm vừa và nhỏ, chưa được kiểm thử chịu tải cho lượng lớn người dùng đồng thời ở môi trường sản xuất (production). \\ \hline
+\end{longtable}

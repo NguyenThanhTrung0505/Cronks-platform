@@ -1,0 +1,157 @@
+\chapter{Kế hoạch Quản lý Dự án}
+\section{Tổng quan}
+\subsection{Phạm vi và Ước lượng}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{7cm}|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{3cm}|}
+\hline
+\textbf{Epic} & \textbf{Gói công việc} & \textbf{Số task} & \textbf{Story points} \\ \hline
+\endfirsthead
+\hline
+\textbf{Epic} & \textbf{Gói công việc} & \textbf{Số task} & \textbf{Story points} \\ \hline
+\endhead
+EPIC-1 & Tài liệu, tích hợp và kiểm thử & 33 & 103 \\ \hline
+EPIC-2 & Backend cốt lõi và DevOps & 9 & 49 \\ \hline
+EPIC-3 & Backend IoT & 5 & 26 \\ \hline
+EPIC-4 & Trò chơi Unity & 11 & 55 \\ \hline
+EPIC-5 & Cổng thông tin Web & 5 & 28 \\ \hline
+EPIC-6 & Dịch vụ AI & 5 & 24 \\ \hline
+\textbf{Tổng} & & \textbf{68} & \textbf{285} \\ \hline
+\end{longtable}
+\todo{Mẫu yêu cầu man-day: nhóm ước lượng thêm cột này}
+
+\subsection{Mục tiêu Dự án}
+\begin{itemize}
+\item Hoàn thiện và bàn giao trò chơi Android, cổng thông tin web, hệ thống backend, dịch vụ AI và tích hợp IoT trong vòng 10 tuần.
+\item Vận hành thông suốt toàn bộ luồng từ khâu đọc dữ liệu cảm biến đến quy đổi nông sản thực tế trên môi trường triển khai.
+\item Đáp ứng tối thiểu 100 người dùng đồng thời (CCU) khi kiểm thử tải.
+\item Không còn lỗi nghiêm trọng (critical defect) nào chưa được xử lý khi phát hành.
+\end{itemize}
+
+\subsection{Rủi ro Dự án}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{5.5cm}|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{7cm}|}
+\hline
+\textbf{Rủi ro} & \textbf{Mức độ ảnh hưởng} & \textbf{Giải pháp giảm thiểu} \\ \hline
+\endfirsthead
+\hline
+\textbf{Rủi ro} & \textbf{Mức độ ảnh hưởng} & \textbf{Giải pháp giảm thiểu} \\ \hline
+\endhead
+Nền tảng IoT của bên thứ ba bàn giao trễ hoặc không khả dụng & Cao & Định nghĩa sớm hợp đồng giao tiếp MQTT và sử dụng cảm biến giả lập (mock sensors). \\ \hline
+Máy chủ không đủ bộ nhớ để chạy mô hình Qwen & Cao & Đo lường tài nguyên sớm; chuyển sang mô hình nhỏ hơn hoặc máy chủ AI riêng biệt; chuẩn bị phương án dự phòng (fallback). \\ \hline
+Tích hợp hệ thống quá muộn & Cao & Thiết lập ba cột mốc tích hợp xuyên suốt từ sprint 2 đến sprint 4. \\ \hline
+Khối lượng công việc phân bổ không đều (B1 cao nhất) & Trung bình & Đánh giá lại vào mỗi sprint và điều phối lại công việc. \\ \hline
+Thay đổi hợp đồng API gây lỗi phía client & Trung bình & Duy trì \texttt{openapi.yaml} làm hợp đồng duy nhất và sử dụng Mock API. \\ \hline
+\end{longtable}
+
+\section{Phương pháp Quản lý}
+\subsection{Quy trình thực hiện dự án}
+Nhóm áp dụng mô hình Scrum gồm 5 sprint, mỗi sprint kéo dài 2 tuần: lập kế hoạch (Sprint Planning) vào đầu sprint, họp đồng bộ ngắn định kỳ, nghiệm thu (Sprint Review) và hồi cứu (Retrospective) vào cuối sprint.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{3cm}|>{\raggedright\arraybackslash}p{10cm}|}
+\hline
+\textbf{Sprint} & \textbf{Tuần} & \textbf{Mục tiêu} \\ \hline
+\endfirsthead
+\hline
+\textbf{Sprint} & \textbf{Tuần} & \textbf{Mục tiêu} \\ \hline
+\endhead
+1 & 1--2 & Thu thập yêu cầu, thiết kế kiến trúc, dựng khung dự án, xác thực người dùng \\ \hline
+2 & 3--4 & Lối chơi cốt lõi, API cho game, dữ liệu cảm biến, tích hợp lần đầu \\ \hline
+3 & 5--6 & Sàn giao dịch, quy đổi nông sản, thương nhân AI, nền tảng IoT, môi trường staging \\ \hline
+4 & 7--8 & Tích hợp toàn trình (end-to-end), trang quản trị, kiểm thử, đóng băng tính năng (feature freeze), triển khai production \\ \hline
+5 & 9--10 & Kiểm thử tải, chạy thử nghiệm (pilot), phát hành chính thức, hoàn thiện tài liệu và bảo vệ đồ án \\ \hline
+\end{longtable}
+
+\subsection{Quản lý Chất lượng}
+\begin{itemize}
+\item Đánh giá mã nguồn (code review) thông qua Pull Request trước khi gộp vào nhánh \texttt{main}.
+\item Hệ thống CI tự động biên dịch (build) và chạy kiểm thử trên mỗi Pull Request.
+\item Thực hiện đầy đủ kiểm thử đơn vị (unit), tích hợp (integration), hệ thống (system) và chấp nhận người dùng (acceptance) theo trình bày tại Chương V.
+\end{itemize}
+
+\subsection{Kế hoạch Đào tạo}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{8cm}|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{3cm}|}
+\hline
+\textbf{Chủ đề} & \textbf{Thành viên} & \textbf{Thời gian} \\ \hline
+\endfirsthead
+\hline
+\textbf{Chủ đề} & \textbf{Thành viên} & \textbf{Thời gian} \\ \hline
+\endhead
+Unity và đóng gói ứng dụng Android & U1, U2 & Sprint 1 \\ \hline
+MQTT và TimescaleDB & B2 & Sprint 1 \\ \hline
+RAG, Ollama, ChromaDB & A & Sprint 1 \\ \hline
+Docker và GitHub Actions & B1 & Sprint 1 \\ \hline
+React và các thành phần giao diện (UI components) & W & Sprint 1 \\ \hline
+\end{longtable}
+
+\section{Sản phẩm Bàn giao}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{9cm}|>{\raggedright\arraybackslash}p{3cm}|}
+\hline
+\textbf{Sản phẩm bàn giao} & \textbf{Hạn chót} \\ \hline
+\endfirsthead
+\hline
+\textbf{Sản phẩm bàn giao} & \textbf{Hạn chót} \\ \hline
+\endhead
+Tài liệu SRS, kiến trúc hệ thống, hợp đồng API & Tuần 2 \\ \hline
+Luồng chức năng cốt lõi đã tích hợp & Tuần 4 \\ \hline
+Bản dựng đủ tính năng (feature-complete), môi trường staging & Tuần 6 \\ \hline
+Bản thử nghiệm phát hành v0.9-rc, triển khai môi trường production & Tuần 8 \\ \hline
+Tệp cài đặt \texttt{cronks-v1.0.apk}, mã nguồn, kịch bản cơ sở dữ liệu & Tuần 9 \\ \hline
+Báo cáo cuối kỳ, kịch bản kiểm thử (test cases), danh sách lỗi, hướng dẫn sử dụng, slide bảo vệ & Tuần 10 \\ \hline
+\end{longtable}
+
+\section{Phân công Trách nhiệm}
+Chú thích: \textbf{R} -- Chịu trách nhiệm chính (Responsible), \textbf{S} -- Hỗ trợ (Support).
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|}
+\hline
+\textbf{Lĩnh vực / Hạng mục} & \textbf{A} & \textbf{B1} & \textbf{B2} & \textbf{U1} & \textbf{U2} & \textbf{W} \\ \hline
+\endfirsthead
+\hline
+\textbf{Lĩnh vực / Hạng mục} & \textbf{A} & \textbf{B1} & \textbf{B2} & \textbf{U1} & \textbf{U2} & \textbf{W} \\ \hline
+\endhead
+Yêu cầu và Use Cases & R & & & S & & \\ \hline
+Backend cốt lõi & & R & S & & & \\ \hline
+IoT & & & R & & & \\ \hline
+Sàn giao dịch và quy đổi nông sản & & R & R & & & S \\ \hline
+Trò chơi (Game) & & & & R & R & \\ \hline
+Cổng thông tin Web & & & & & & R \\ \hline
+Dịch vụ AI & R & & & & & \\ \hline
+Triển khai (Deployment) & S & R & & S & & \\ \hline
+Kiểm thử (Testing) & S & S & S & R & & R \\ \hline
+Tài liệu (Documentation) & R & S & S & S & S & S \\ \hline
+\end{longtable}
+
+\section{Giao tiếp Dự án}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{3cm}|}
+\hline
+\textbf{Hoạt động} & \textbf{Thành phần tham gia} & \textbf{Tần suất} & \textbf{Công cụ} \\ \hline
+\endfirsthead
+\hline
+\textbf{Hoạt động} & \textbf{Thành phần tham gia} & \textbf{Tần suất} & \textbf{Công cụ} \\ \hline
+\endhead
+Họp đồng bộ hằng ngày (Daily sync) & Cả nhóm & Hằng ngày & Nhóm chat \\ \hline
+Lập kế hoạch và nghiệm thu Sprint & Cả nhóm & 2 tuần/lần & Jira, họp trực tuyến \\ \hline
+Họp với giảng viên hướng dẫn & Cả nhóm, giảng viên hướng dẫn & Hằng tuần & Họp trực tiếp / trực tuyến \\ \hline
+\end{longtable}
+\todo{Xác nhận công cụ và lịch họp thật của nhóm}
+
+\section{Quản lý Cấu hình}
+\subsection{Quản lý Tài liệu}
+Tài liệu được soạn thảo bằng LaTeX trong thư mục \texttt{docs} của kho mã nguồn (repository) và quản lý phiên bản bằng Git.
+
+\subsection{Quản lý Mã nguồn}
+Sử dụng mô hình kho lưu trữ duy nhất (\texttt{cronks-platform}) với tệp \texttt{CODEOWNERS}, phân nhánh tính năng (feature branches), gộp mã vào nhánh \texttt{main} qua Pull Request và gắn thẻ (tag) cho từng phiên bản phát hành.
+
+\subsection{Công cụ và Hạ tầng}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{11cm}|}
+\hline
+\textbf{Lĩnh vực} & \textbf{Công cụ} \\ \hline
+\endfirsthead
+\hline
+\textbf{Lĩnh vực} & \textbf{Công cụ} \\ \hline
+\endhead
+Trò chơi (Game) & Unity (Android) \\ \hline
+Web & React, Vite, Tailwind, shadcn/ui \\ \hline
+Dữ liệu (Data) & PostgreSQL, TimescaleDB, Redis, Mosquitto \\ \hline
+AI & FastAPI, Ollama (Qwen), ChromaDB \\ \hline
+DevOps & Docker Compose, GitHub Actions, reverse proxy hỗ trợ TLS \\ \hline
+Quản lý & Jira, GitHub, LaTeX \\ \hline
+\end{longtable}
