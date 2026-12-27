@@ -16,11 +16,14 @@ export const MAX_FUTURE_SKEW_MS = 60_000;
 export const telemetryTopic = (deviceCode) => `cronks/v1/devices/${deviceCode}/telemetry`;
 export const statusTopic = (deviceCode) => `cronks/v1/devices/${deviceCode}/status`;
 export const TELEMETRY_FILTER = telemetryTopic("+");
+export const STATUS_FILTER = statusTopic("+");
+
+// Độ dài theo iot_devices.device_code; không cho ký tự đặc biệt của topic (/ + #).
+const deviceCode = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
 
 const telemetrySchema = z.strictObject({
     msg_id: z.string().min(1).max(128),
-    // Độ dài theo iot_devices.device_code; không cho ký tự đặc biệt của topic (/ + #).
-    device_code: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/),
+    device_code: deviceCode,
     time: z.iso.datetime(), // chỉ nhận UTC, kết thúc bằng Z
     readings: z
         .array(
@@ -33,6 +36,30 @@ const telemetrySchema = z.strictObject({
         )
         .min(1),
 });
+
+const statusSchema = z.strictObject({ device_code: deviceCode, status: z.enum(["online", "offline"]) });
+
+const reject = (type, detail) => ({ message: null, errors: [{ type, detail }] });
+
+/** Phần chung của mọi loại tin: JSON, schema, device_code khớp topic. */
+function parseMessage(schema, topicOf, topic, payload) {
+    let json;
+    try {
+        json = JSON.parse(payload.toString());
+    } catch (err) {
+        return reject("invalid_json", err.message);
+    }
+    const result = schema.safeParse(json);
+    if (!result.success) return reject("schema_error", z.prettifyError(result.error));
+    const { data } = result;
+    if (topic !== topicOf(data.device_code)) {
+        return reject("schema_error", `device_code ${data.device_code} không khớp topic ${topic}`);
+    }
+    return { message: data, errors: [] };
+}
+
+/** Kiểm tra một tin status. Kết quả cùng dạng với parseTelemetry. */
+export const parseStatus = (topic, payload) => parseMessage(statusSchema, statusTopic, topic, payload);
 
 /**
  * Kiểm tra một tin telemetry. Không chạm DB: worker còn phải tra device_code và ô thật.
@@ -47,26 +74,12 @@ const telemetrySchema = z.strictObject({
  *   errors[].type là giá trị của enum cronks_iot.ingest_error_type
  */
 export function parseTelemetry(topic, payload, now = Date.now()) {
-    const reject = (type, detail) => ({ message: null, errors: [{ type, detail }] });
-
-    let json;
-    try {
-        json = JSON.parse(payload.toString());
-    } catch (err) {
-        return reject("invalid_json", err.message);
-    }
-    const result = telemetrySchema.safeParse(json);
-    if (!result.success) return reject("schema_error", z.prettifyError(result.error));
-
-    const { data } = result;
-    if (topic !== telemetryTopic(data.device_code)) {
-        return reject("schema_error", `device_code ${data.device_code} không khớp topic ${topic}`);
-    }
+    const { message: data, errors } = parseMessage(telemetrySchema, telemetryTopic, topic, payload);
+    if (!data) return { message: null, errors };
     if (Date.parse(data.time) > now + MAX_FUTURE_SKEW_MS) {
         return reject("other", `time ${data.time} nằm trong tương lai`);
     }
 
-    const errors = [];
     const seen = new Set();
     const readings = data.readings.filter(({ metric, value, unit }) => {
         const spec = METRICS[metric];

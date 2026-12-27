@@ -46,7 +46,9 @@ Chương này trình bày thiết kế đề xuất của hệ thống. Tên cá
 \texttt{trade\_offers} & id, listing\_id, buyer\_id, status \\ \hline
 \texttt{redemption\_orders} & id, user\_id, product, quantity, status, address \\ \hline
 \texttt{devices} & id, plot\_id, external\_id \\ \hline
-\texttt{sensor\_readings} & device\_id, time, temperature, humidity (hypertable) \\ \hline
+\texttt{sensor\_readings} & time, device\_id, physical\_plot\_id, metric, value, unit, quality, msg\_id; khóa chính (device\_id, metric, time) (hypertable) \\ \hline
+\texttt{sensor\_latest} & device\_id, metric, physical\_plot\_id, value, unit, measured\_at \\ \hline
+\texttt{ingestion\_errors} & id, received\_at, topic, device\_code, error\_type, detail, raw\_payload \\ \hline
 \texttt{audit\_logs} & id, actor\_id, action, time, detail \\ \hline
 \end{longtable}
 
@@ -100,28 +102,106 @@ PlotRepository & find(), save() & Truy xuất dữ liệu ô đất \\ \hline
 \caption{Sơ đồ tuần tự lưu game và thu hoạch}\end{figure}
 
 \subsection{Thu thập dữ liệu IoT}
+\texttt{iot-service} gồm một worker nhận số đo từ MQTT và một API đọc dữ liệu đặt sau API Gateway. Trò chơi và cổng web không kết nối trực tiếp tới broker.
+
 \subsubsection{Sơ đồ lớp (Class Diagram)}
 \begin{figure}[H]\centering
-\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (n0) at (0.0,0) {\textbf{MqttSubscriber}\\onMessage()};\node[b] (n1) at (5.5,0) {\textbf{ReadingValidator}\\validate()};\node[b] (n2) at (11.0,0) {\textbf{ReadingRepository}\\insert(), query()};\draw[->] (n0) -- (n1);\draw[->] (n1) -- (n2);\end{tikzpicture}}
-\caption{Các lớp xử lý thu thập dữ liệu IoT}\end{figure}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]
+\node[b] (w) at (0,2) {\textbf{Worker}\\handleMessage()};
+\node[b] (i) at (5.5,2) {\textbf{Ingestor}\\telemetry(), status()};
+\node[b] (v) at (11,3.3) {\textbf{TelemetryContract}\\parseTelemetry(), parseStatus()};
+\node[b] (d) at (11,2) {\textbf{Dedup}\\seen(), mark()};
+\node[b] (r) at (11,0.7) {\textbf{IngestRepository}\\saveReading(), saveErrors()};
+\node[b] (c) at (0,-1) {\textbf{IotController}\\latest(), readings(), export()};
+\node[b] (s) at (5.5,-1) {\textbf{IotService}\\resolvePlot(), exportReadings()};
+\node[b] (q) at (11,-1) {\textbf{IotRepository}\\latest(), history()};
+\draw[->] (w) -- (i);\draw[->] (i) -- (v);\draw[->] (i) -- (d);\draw[->] (i) -- (r);
+\draw[->] (c) -- (s);\draw[->] (s) -- (q);
+\end{tikzpicture}}
+\caption{Các thành phần xử lý dữ liệu IoT: luồng ghi (trên) và luồng đọc (dưới)}\end{figure}
 
 \subsubsection{Đặc tả lớp (Class Specification)}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{6cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{6.2cm}|}
 \hline
-\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\textbf{Thành phần} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
 \endfirsthead
 \hline
-\textbf{Lớp} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
+\textbf{Thành phần} & \textbf{Phương thức} & \textbf{Mô tả} \\ \hline
 \endhead
-MqttSubscriber & onMessage() & Tiếp nhận thông điệp MQTT \\ \hline
-ReadingValidator & validate() & Kiểm tra cấu trúc dữ liệu và loại bỏ trùng lặp \\ \hline
-ReadingRepository & insert(), query() & Truy xuất dữ liệu chuỗi thời gian \\ \hline
+Worker & handleMessage() & Nhận thông điệp MQTT QoS 1, chỉ xác nhận (PUBACK) sau khi đã lưu; thử lại khi cơ sở dữ liệu tạm hỏng \\ \hline
+TelemetryContract & parseTelemetry(), parseStatus() & Kiểm tra JSON, cấu trúc, đơn vị, khoảng giá trị và thời điểm đo \\ \hline
+Dedup & seen(), mark() & Nhớ \texttt{msg\_id} đã xử lý trong Redis, mặc định 24 giờ \\ \hline
+Ingestor & telemetry(), status() & Tra thiết bị và ô đất thật, ghi số đo và lỗi trong một transaction \\ \hline
+IngestRepository & saveReading(), saveErrors(), saveStatus() & Các câu lệnh ghi TimescaleDB \\ \hline
+IotController & listPhysicalPlots(), latest(), readings(), export() & Kiểm tra tham số và trả phản hồi HTTP \\ \hline
+IotService & resolvePlot(), latest(), readings(), exportReadings() & Kiểm tra quyền trên ô đất, tính trạng thái dữ liệu, tạo tệp CSV/JSON \\ \hline
+IotRepository & latest(), history(), exportReadings() & Các câu lệnh đọc TimescaleDB \\ \hline
 \end{longtable}
 
 \subsubsection{Sơ đồ tuần tự (Sequence Diagram)}
 \begin{figure}[H]\centering
-\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]\node[draw,minimum width=2.4cm] at (0,0) {Cảm biến};\draw[dashed] (0,-.3) -- (0,-3.8);\node[draw,minimum width=2.4cm] at (4,0) {MQTT broker};\draw[dashed] (4,-.3) -- (4,-3.8);\node[draw,minimum width=2.4cm] at (8,0) {IoTService};\draw[dashed] (8,-.3) -- (8,-3.8);\node[draw,minimum width=2.4cm] at (12,0) {TimescaleDB};\draw[dashed] (12,-.3) -- (12,-3.8);\draw[->] (0,-0.8) -- node[above]{1. gửi dữ liệu đọc} (4,-0.8);\draw[->] (4,-1.6) -- node[above]{2. chuyển tiếp} (8,-1.6);\draw[->] (8,-2.4) -- node[above]{3. xác thực, lọc trùng} (8,-2.4);\draw[->] (8,-3.2) -- node[above]{4. lưu bản ghi} (12,-3.2);\end{tikzpicture}}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]
+\node[draw,minimum width=2.4cm] at (0.0,0) {MQTT broker};\draw[dashed] (0.0,-.3) -- (0.0,-6.5);
+\node[draw,minimum width=2.4cm] at (4.2,0) {iot-service};\draw[dashed] (4.2,-.3) -- (4.2,-6.5);
+\node[draw,minimum width=2.4cm] at (8.4,0) {Redis};\draw[dashed] (8.4,-.3) -- (8.4,-6.5);
+\node[draw,minimum width=2.4cm] at (12.6,0) {TimescaleDB};\draw[dashed] (12.6,-.3) -- (12.6,-6.5);
+\draw[->] (0.0,-0.9) -- node[above]{1. telemetry (QoS 1)} (4.2,-0.9);
+\draw[->] (4.2,-1.6) -- ++(0.5,0) -- ++(0,-0.3) node[midway,right]{2. kiểm tra thông điệp} -- ++(-0.5,0);
+\draw[->] (4.2,-2.5) -- node[above]{3. msg\_id đã xử lý?} (8.4,-2.5);
+\draw[->] (4.2,-3.3) -- node[above]{4. BEGIN, tra thiết bị và ô thật} (12.6,-3.3);
+\draw[->] (4.2,-4.1) -- node[above]{5. ghi readings, latest, errors; COMMIT} (12.6,-4.1);
+\draw[->] (4.2,-4.9) -- node[above]{6. đánh dấu msg\_id (có TTL)} (8.4,-4.9);
+\draw[->] (4.2,-5.7) -- node[above]{7. PUBACK} (0.0,-5.7);
+\end{tikzpicture}}
 \caption{Sơ đồ tuần tự thu thập dữ liệu IoT}\end{figure}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]
+\node[draw,minimum width=2.4cm] at (0.0,0) {Unity / Web};\draw[dashed] (0.0,-.3) -- (0.0,-5.7);
+\node[draw,minimum width=2.4cm] at (4.2,0) {API Gateway};\draw[dashed] (4.2,-.3) -- (4.2,-5.7);
+\node[draw,minimum width=2.4cm] at (8.4,0) {iot-service};\draw[dashed] (8.4,-.3) -- (8.4,-5.7);
+\node[draw,minimum width=2.4cm] at (12.6,0) {TimescaleDB};\draw[dashed] (12.6,-.3) -- (12.6,-5.7);
+\draw[->] (0.0,-0.9) -- node[above]{1. GET latest / export (JWT)} (4.2,-0.9);
+\draw[->] (4.2,-1.7) -- node[above]{2. x-user-id, x-user-role} (8.4,-1.7);
+\draw[->] (8.4,-2.5) -- node[above]{3. kiểm tra quyền trên ô thật} (12.6,-2.5);
+\draw[->] (8.4,-3.3) -- node[above]{4. đọc số đo} (12.6,-3.3);
+\draw[->] (8.4,-4.1) -- node[above]{5. JSON hoặc tệp CSV/JSON} (4.2,-4.1);
+\draw[->] (4.2,-4.9) -- node[above]{6. chuyển tiếp phản hồi} (0.0,-4.9);
+\end{tikzpicture}}
+\caption{Sơ đồ tuần tự đọc và xuất dữ liệu IoT}\end{figure}
+Dấu đã xử lý chỉ được ghi vào Redis sau khi COMMIT. Nếu ghi trước mà worker dừng giữa chừng, thông điệp gửi lại sẽ bị coi là trùng và mất số đo. Khi Redis không hoạt động, khóa chính của \texttt{sensor\_readings} vẫn chặn bản ghi trùng.
+
+\subsubsection{Xử lý thông điệp lỗi}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{8.5cm}|>{\raggedright\arraybackslash}p{6.5cm}|}
+\hline
+\textbf{Tình huống} & \textbf{Kết quả (\texttt{error\_type})} \\ \hline
+\endfirsthead
+\hline
+\textbf{Tình huống} & \textbf{Kết quả (\texttt{error\_type})} \\ \hline
+\endhead
+JSON hỏng & Bỏ cả thông điệp, \texttt{invalid\_json} \\ \hline
+Sai cấu trúc hoặc mã thiết bị khác topic & Bỏ cả thông điệp, \texttt{schema\_error} \\ \hline
+Thời điểm đo vượt giờ máy chủ quá 60 giây & Bỏ cả thông điệp, \texttt{other} \\ \hline
+Một số đo ngoài khoảng, sai đơn vị hoặc lặp chỉ số & Chỉ bỏ số đo đó, \texttt{out\_of\_range} / \texttt{schema\_error} / \texttt{duplicate} \\ \hline
+Thiết bị chưa đăng ký & Bỏ cả thông điệp, \texttt{unknown\_device} \\ \hline
+Thiết bị chưa gắn ô đất thật & Bỏ cả thông điệp, \texttt{unmapped\_plot} \\ \hline
+Thông điệp gửi lại hoặc trùng khóa chính & Bỏ qua, giữ bản đầu tiên, không ghi lỗi \\ \hline
+\end{longtable}
+
+\subsubsection{Đặc tả API}
+Các đường dẫn có tiền tố \texttt{/api/v1/iot}; \texttt{plotId} là mã ô đất thật.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{5.5cm}|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{5.7cm}|}
+\hline
+\textbf{Endpoint (GET)} & \textbf{Tham số} & \textbf{Mô tả} \\ \hline
+\endfirsthead
+\hline
+\textbf{Endpoint (GET)} & \textbf{Tham số} & \textbf{Mô tả} \\ \hline
+\endhead
+\texttt{/physical-plots} & limit, cursor & Danh sách ô đất thật đang hoạt động và cho phép liên kết \\ \hline
+\texttt{/plots/\{plotId\}/latest} &  & Số đo mới nhất của từng chỉ số kèm trạng thái \texttt{live}, \texttt{stale}, \texttt{no\_data} \\ \hline
+\texttt{/plots/\{plotId\}/readings} & metric, from, to, bucket (1m, 15m, 1h) & Lịch sử một chỉ số, lấy trung bình theo bucket, tối đa 10.000 điểm \\ \hline
+\texttt{/export} & format (csv, json), from, to, plotId, metric & Tải số đo gốc; chỉ dành cho nông dân và quản trị viên \\ \hline
+\end{longtable}
+Mã lỗi: 400 tham số sai; 401 chưa đăng nhập; 403 không có quyền trên ô đất; 404 không có ô đất hoặc không có dữ liệu; 422 vượt giới hạn số dòng xuất.
 
 \subsection{Giao dịch trên sàn}
 \subsubsection{Sơ đồ lớp (Class Diagram)}

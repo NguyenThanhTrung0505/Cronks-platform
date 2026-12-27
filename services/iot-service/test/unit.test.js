@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { METRICS, parseTelemetry, telemetryTopic } from "../src/mqtt/telemetry.contract.js";
+import {
+    METRICS,
+    parseStatus,
+    parseTelemetry,
+    statusTopic,
+    telemetryTopic,
+} from "../src/mqtt/telemetry.contract.js";
+import { toCsv } from "../src/services/export.format.js";
 import { createDevice, createRandom } from "../mock/simulator.js";
 
 const NOW = Date.parse("2026-12-24T08:00:00Z");
@@ -122,4 +129,19 @@ test("các scenario lỗi tạo đúng loại lỗi", () => {
     assert.equal(parsed(run("invalid_json"))[0].errors[0].type, "invalid_json");
     // Hợp đồng vẫn đúng: chỉ khi tra DB mới biết thiết bị lạ.
     assert.match(parsed(run("unknown_device"))[0].message.device_code, /^UNKNOWN-/);
+});
+
+test("status: chỉ nhận online/offline và device_code khớp topic", () => {
+    const status = (msg, code = "DEV-1") => parseStatus(statusTopic(code), JSON.stringify(msg));
+    assert.deepEqual(status({ device_code: "DEV-1", status: "offline" }), {
+        message: { device_code: "DEV-1", status: "offline" },
+        errors: [],
+    });
+    assert.equal(parseStatus(statusTopic("DEV-1"), "{").errors[0].type, "invalid_json");
+    assert.equal(status({ device_code: "DEV-1", status: "error" }).errors[0].type, "schema_error");
+    assert.equal(status({ device_code: "DEV-1", status: "online" }, "DEV-2").errors[0].type, "schema_error");
+});
+
+test("CSV mở đầu bằng BOM để Excel đọc đúng tiếng Việt", () => {
+    assert.ok(toCsv([]).startsWith("\uFEFFmeasured_at_utc,"));
 });

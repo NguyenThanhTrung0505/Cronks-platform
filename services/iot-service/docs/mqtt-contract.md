@@ -67,7 +67,26 @@ Tin không có thời gian vì Last Will được soạn từ lúc kết nối; 
 | Trùng (thiết bị, metric, `time`) | Giữ bản đầu tiên |
 | Tin đến muộn | Ghi lịch sử, không ghi đè `sensor_latest` |
 
-`parseTelemetry` xử lý bốn dòng đầu. Phần còn lại cần DB và thuộc worker ingest, chưa làm trong OSD-10. Worker dùng hai câu dưới đây trong cùng transaction.
+`parseTelemetry` xử lý bốn dòng đầu, [`src/mqtt/ingest.js`](../src/mqtt/ingest.js) xử lý phần còn lại.
+
+Thứ tự xử lý một tin:
+
+1. Kiểm tra tin bằng `parseTelemetry`.
+2. Hỏi Redis khoá `iot:dedup:{device_code}:{msg_id}`. Đã có thì bỏ qua, không chạm DB.
+3. Trong một transaction: tra thiết bị và ô thật, ghi `sensor_readings`, `sensor_latest`, `last_seen_at` và các lỗi.
+4. Commit xong mới ghi khoá Redis (mặc định giữ 24 giờ) rồi báo đã nhận (PUBACK) cho broker.
+
+| Sự cố | Kết quả |
+| --- | --- |
+| Redis hỏng | Vẫn ghi, khoá chính `(device_id, metric, time)` chặn trùng |
+| DB hỏng | Giữ tin và thử lại, chờ tăng dần tới 30 giây |
+| Worker tắt | Broker giữ tin QoS 1 theo `MQTT_CLIENT_ID` và gửi lại khi worker chạy |
+
+Tin bị từ chối cả tin không được đánh dấu trong Redis, nên đăng ký thiết bị xong gửi lại vẫn được nhận. Tin gửi lại là chuyện bình thường của QoS 1 nên không ghi vào `ingestion_errors`.
+
+Tin status đổi `iot_devices.status` và thêm `device_status_events` khi trạng thái thật sự đổi. Thiết bị `disabled` giữ nguyên trạng thái.
+
+Hai câu SQL ghi số đo, test so sánh chúng với code:
 
 Tham số `time, device_id, physical_plot_id, metric, value, unit, quality, msg_id`:
 
@@ -93,6 +112,6 @@ WHERE EXCLUDED.measured_at > l.measured_at
 ## Cần nhóm chốt
 
 - Phần thêm so với mục 9: tên topic, `quality`, và việc gom nhiều số đo vào `readings`.
-- Chống lặp bằng khoá chính. `msg_id` được lưu nhưng chưa có ràng buộc riêng (Q-20).
+- Chống lặp bằng `msg_id` trong Redis, sau đó bằng khoá chính. Trùng khoá chính mà khác `msg_id` thì giữ bản đầu (Q-20).
 - Lệch giờ tương lai tối đa 60 giây (Q-20).
 - `suspect` và `estimated` có tác động lên cây hay không (Q-21). `sensor_latest` hiện không có cột `quality` (Q-35).
