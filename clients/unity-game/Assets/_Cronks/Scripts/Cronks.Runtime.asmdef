@@ -1,0 +1,6 @@
+{
+    "name": "Cronks.Runtime",
+    "rootNamespace": "Cronks",
+    "references": [],
+    "autoReferenced": true
+}

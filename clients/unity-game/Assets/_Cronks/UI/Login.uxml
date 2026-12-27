@@ -1,0 +1,26 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Login.uss" />
+    <ui:VisualElement name="screen" class="screen">
+        <ui:VisualElement class="card">
+            <ui:Label text="Cronks" class="title" />
+            <ui:Label text="Nông trại của bạn đang chờ" class="subtitle" />
+
+            <ui:VisualElement name="login-form">
+                <ui:Label text="Email hoặc username" class="field-label" />
+                <ui:TextField name="identifier" max-length="254" keyboard-type="EmailAddress" class="field" />
+                <ui:Label text="Mật khẩu" class="field-label" />
+                <ui:TextField name="password" max-length="64" password="true" class="field" />
+                <ui:Toggle name="remember" text="Ghi nhớ đăng nhập" class="remember" />
+                <ui:Button name="login" text="Đăng nhập" class="button button--primary" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="session-panel" class="hidden">
+                <ui:Label name="welcome" class="welcome" />
+                <ui:Button name="continue" text="Vào nông trại" class="button button--primary" />
+                <ui:Button name="switch-account" text="Đổi tài khoản" class="button" />
+            </ui:VisualElement>
+
+            <ui:Label name="message" class="message" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

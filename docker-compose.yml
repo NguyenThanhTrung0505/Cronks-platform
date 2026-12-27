@@ -78,7 +78,7 @@ services:
         image: stoplight/prism:5
         container_name: cronks-mock-api
         profiles: ["mock"]
-        command: mock -h 0.0.0.0 -p 4010 /contracts/openapi.yaml
+        command: mock --multiprocess=false -h 0.0.0.0 -p 4010 /contracts/openapi.yaml
         ports:
             - "${MOCK_API_PORT:-4010}:4010"
         volumes:
