@@ -8,46 +8,81 @@ Hệ thống Cronks bao gồm một trò chơi di động trên nền tảng And
 
 \section{Yêu cầu Người dùng}
 \subsection{Tác nhân (Actors)}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{3cm}|>{\raggedright\arraybackslash}p{12cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.6cm}|}
 \hline
 \textbf{Tác nhân} & \textbf{Mô tả} \\ \hline
 \endfirsthead
 \hline
 \textbf{Tác nhân} & \textbf{Mô tả} \\ \hline
 \endhead
-Khách (Guest) & Chưa đăng nhập; có thể đăng ký tài khoản và đăng nhập. \\ \hline
-Người chơi (Player) & Chơi game, giao dịch trên sàn và quy đổi nông sản. \\ \hline
-Nông dân (Farmer) & Theo dõi các vườn trồng thực tế và xử lý việc giao/đáp ứng đơn hàng. \\ \hline
-Quản trị viên (Admin) & Quản lý người dùng, cấu hình hệ thống và phê duyệt yêu cầu. \\ \hline
-Thiết bị IoT & Gửi dữ liệu đọc từ cảm biến lên hệ thống. \\ \hline
+\hline
+\endfoot
+Khách (Guest) & Người dùng chưa đăng nhập; tương tác với các chức năng xác thực công khai gồm đăng ký tài khoản, đăng nhập và khôi phục mật khẩu qua mã OTP gửi về email. \\ \hline
+Người dùng (User) & Tác nhân cơ sở đại diện cho tài khoản đã đăng nhập, là lớp cha trực tiếp của Player và Farmer (Administrator kế thừa gián tiếp qua Farmer). Có quyền đăng xuất, quản lý thông tin cá nhân và xem thông báo. \\ \hline
+Người chơi (Player) & Kế thừa từ User. Tương tác với game nông trại Unity và sàn giao dịch để canh tác ảo, liên kết ô đất ảo với ô đất thật, theo dõi chỉ số IoT của các ô đất đã liên kết, nhận nhiệm vụ và nhận thưởng khi hoàn thành, mua bán trao đổi vật phẩm, tham vấn AI Merchant, duyệt nông sản thật và gửi/theo dõi/hủy (khi đang chờ duyệt) yêu cầu đổi thưởng. \\ \hline
+Nông dân (Farmer) & Kế thừa từ User. Sử dụng Web Dashboard để theo dõi thống kê, quản lý các ô đất thật, lô trồng, thiết bị IoT và kho nông sản thật trong phạm vi được phân công; xem dữ liệu cảm biến/cảnh báo, xử lý đơn đổi thưởng, đồng thời xem nhật ký hệ thống (audit log) và xuất dữ liệu thuộc phạm vi của mình. \\ \hline
+Quản trị viên (Administrator) & Kế thừa từ Farmer. Có toàn bộ quyền của Farmer trên toàn hệ thống và bổ sung các quyền quản trị: quản lý người dùng và phân quyền (RBAC), danh mục cây trồng, quy tắc và giới hạn đổi thưởng, ngưỡng cảm biến, cấu hình trò chơi, điều chỉnh coin người chơi (bắt buộc ghi audit log), xem toàn bộ nhật ký/xuất dữ liệu và hủy đơn đổi thưởng ở trạng thái chờ duyệt hoặc đã duyệt. \\ \hline
+Scheduler \textit{«timer»} & Tác nhân kích hoạt theo thời gian (nội bộ), định kỳ chạy các tác vụ nền gồm cập nhật trạng thái sinh trưởng/héo của cây ảo (mỗi 1 phút) và tính toán lại giá động của sản phẩm (mỗi 15 phút). \\ \hline
+Email Service \textit{«external»} & Dịch vụ gửi email bên thứ ba được backend gọi để gửi mã OTP xác thực đến người dùng trong luồng khôi phục mật khẩu. \\ \hline
+AI Service \textit{«external»} & Hệ thống AI bên ngoài (Ollama / Qwen 2.5:3B) được backend gọi (client không gọi trực tiếp) để gợi ý cây trồng, mẹo canh tác và đề xuất giá động kèm cơ chế dự phòng khi quá hạn hoặc lỗi. \\ \hline
+IoT Platform \textit{«external»} & Nền tảng IoT bên thứ ba cung cấp dữ liệu cảm biến môi trường thực tế (nhiệt độ, độ ẩm không khí, độ ẩm đất, ánh sáng, pH, EC) qua giao thức MQTT/WebSocket để hệ thống thu thập, chuẩn hóa và đồng bộ. \\ \hline
 \end{longtable}
 
 \subsection{Danh sách Use Case}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{9cm}|>{\raggedright\arraybackslash}p{4cm}|}
+\begin{longtable}{|>{\centering\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{7.4cm}|}
 \hline
-\textbf{Mã} & \textbf{Use case} & \textbf{Tác nhân} \\ \hline
+\textbf{Mã UC} & \textbf{Tên Use Case} & \textbf{Tác nhân} & \textbf{Mô tả} \\ \hline
 \endfirsthead
 \hline
-\textbf{Mã} & \textbf{Use case} & \textbf{Tác nhân} \\ \hline
+\textbf{Mã UC} & \textbf{Tên Use Case} & \textbf{Tác nhân} & \textbf{Mô tả} \\ \hline
 \endhead
-UC-01 & Đăng ký, đăng nhập & Khách \\ \hline
-UC-02 & Gieo trồng, tưới nước và thu hoạch cây & Người chơi \\ \hline
-UC-03 & Xem kho đồ (inventory) & Người chơi \\ \hline
-UC-04 & Xem dữ liệu cảm biến của ô đất & Người chơi, Nông dân \\ \hline
-UC-05 & Hoàn thành nhiệm vụ NPC & Người chơi \\ \hline
-UC-06 & Hỏi thương nhân AI về lời khuyên và giá cả & Người chơi \\ \hline
-UC-07 & Tạo tin đăng bán và đề nghị trao đổi & Người chơi \\ \hline
-UC-08 & Xem lịch sử giao dịch & Người chơi \\ \hline
-UC-09 & Gửi yêu cầu quy đổi nông sản & Người chơi \\ \hline
-UC-10 & Theo dõi trạng thái giao hàng & Người chơi \\ \hline
-UC-11 & Xuất dữ liệu cảm biến & Nông dân \\ \hline
-UC-12 & Phê duyệt hoặc từ chối yêu cầu quy đổi & Quản trị viên, Nông dân \\ \hline
-UC-13 & Quản lý người dùng và phân quyền & Quản trị viên \\ \hline
-UC-14 & Cấu hình cây trồng, phần thưởng và ngưỡng cảnh báo & Quản trị viên \\ \hline
-UC-15 & Xem nhật ký kiểm toán (audit logs) & Quản trị viên \\ \hline
-UC-16 & Gửi dữ liệu đọc từ cảm biến & Thiết bị IoT \\ \hline
+\hline
+\endfoot
+UC-01 & Log In & Guest & Xác thực thông tin đăng nhập và cấp JWT access/refresh token để truy cập đúng giao diện theo vai trò. \\ \hline
+UC-02 & Recover Password & Guest, Email Service & Gửi mã OTP xác thực qua email đã đăng ký, kiểm tra OTP và cho phép người dùng đặt lại mật khẩu mới. \\ \hline
+UC-03 & Register Account & Guest & Cho phép khách tạo tài khoản mới với thông tin được hệ thống kiểm tra hợp lệ. \\ \hline
+UC-04 & Log Out & User & Kết thúc phiên đăng nhập hiện tại và vô hiệu hóa refresh token đang hoạt động. \\ \hline
+UC-05 & Manage Profile & User & Cho phép người dùng đã đăng nhập xem và cập nhật thông tin tài khoản cá nhân. \\ \hline
+UC-06 & View Notifications & User & Hiển thị thông báo theo vai trò (đổi quà, bán hàng, hoàn thành nhiệm vụ, cảnh báo cảm biến, hệ thống) và đánh dấu đã đọc. \\ \hline
+UC-07 & View Farming History and Rewards & Player & Cho phép người chơi xem lịch sử canh tác ảo, tiến độ trò chơi, phần thưởng đã nhận và kho đồ. \\ \hline
+UC-08 & Manage Virtual Farm & Player & Thực hiện các thao tác canh tác cơ bản (gieo hạt, tưới nước, thu hoạch, dọn cây héo) theo luật do backend kiểm soát. \textit{Bao hàm UC-20.} \\ \hline
+UC-09 & Link / Unlink Real Plot & Player & Cho phép người chơi liên kết hoặc hủy liên kết ô đất ảo đang trống với một ô đất thật đang hoạt động để theo dõi dữ liệu IoT và ảnh thực tế. \textit{Mở rộng UC-08.} \\ \hline
+UC-10 & View Real Crop Conditions & Player & Hiển thị chỉ số cảm biến thực tế (giá trị, đơn vị, thời điểm đo UTC, trạng thái live/stale/no\_data) và ảnh ô đất thật tách biệt với trạng thái cây ảo. \\ \hline
+UC-11 & Accept and Claim Quests & Player & Cho phép người chơi nhận nhiệm vụ (một lần/ngày/tuần), theo dõi tiến độ và nhận thưởng coin/XP khi hoàn thành. \\ \hline
+UC-12 & Buy Seeds and Sell Produce & Player & Cho phép người chơi mua hạt giống và bán nông sản ảo trực tiếp với hệ thống bằng coin trong game. \\ \hline
+UC-13 & Trade on Marketplace & Player & Cho phép người chơi đăng bán, mua vật phẩm ảo của người chơi khác hoặc hủy đơn đăng bán (có ký quỹ và thu phí sàn). \\ \hline
+UC-14 & View Transaction History & Player & Hiển thị lịch sử giao dịch trên sàn, biến động ví coin và lịch sử kho đồ của người chơi. \\ \hline
+UC-15 & Consult AI Merchant & Player, AI Service & Cho phép người chơi nhận gợi ý cây trồng và mẹo canh tác từ AI Merchant thông qua backend (kèm tùy chọn gửi phản hồi). \\ \hline
+UC-16 & Browse Products & Player & Hiển thị danh sách nông sản thật kèm mô tả, số lượng tồn khả dụng và điều kiện đổi thưởng. \\ \hline
+UC-17 & Request Redemption & Player & Cho phép người chơi đủ điều kiện gửi yêu cầu đổi nông sản thật kèm thông tin giao hàng, trừ coin/nông sản và giữ tồn kho. \textit{Bao hàm UC-21.} \\ \hline
+UC-18 & Track Redemption Status & Player & Cho phép người chơi theo dõi tiến trình xử lý đơn đổi thưởng (\texttt{pending}, \texttt{approved}, \texttt{rejected}, \texttt{shipping}, \texttt{delivered}, \texttt{cancelled}). \\ \hline
+UC-19 & Cancel Redemption Request & Player, Administrator & Cho phép Player hủy đơn của mình khi ở trạng thái \texttt{pending}, hoặc Administrator hủy đơn ở trạng thái \texttt{pending}/\texttt{approved}; tự động hoàn coin/nông sản và nhả tồn kho giữ. \\ \hline
+UC-20 & Save and Sync Progress & System \textit{(Included)} & Lưu trữ và đồng bộ tiến độ, cài đặt phiên chơi có kiểm soát phiên bản (chống ghi đè khi xung đột). \textit{Được bao hàm bởi UC-08.} \\ \hline
+UC-21 & Check Eligibility and Stock & System \textit{(Included)} & Kiểm tra quy tắc đổi thưởng (trạng thái, level tối thiểu, giới hạn mỗi đơn/tháng), số dư người chơi và tồn khả dụng khi tạo hoặc duyệt đơn đổi thưởng. \textit{Được bao hàm bởi UC-17, UC-27.} \\ \hline
+UC-22 & View Dashboard & Farmer, Administrator & Hiển thị tổng quan hoạt động người chơi, thời gian chơi trung bình, trạng thái cây trồng, kết nối IoT, dữ liệu cảm biến, tồn kho và thống kê đổi thưởng. \\ \hline
+UC-23 & Manage Plots and Crop Batches & Farmer, Administrator & Quản lý CRUD ô đất thật (gồm tải ảnh thực tế qua Cloudinary), lô trồng, lịch gieo trồng và hồ sơ sản xuất (Farmer giới hạn trong ô mình phụ trách). \\ \hline
+UC-24 & Manage IoT Devices & Farmer, Administrator & Theo dõi và cấu hình trạng thái, thông tin và liên kết thiết bị IoT với ô đất thật (Farmer giới hạn trong ô mình phụ trách). \\ \hline
+UC-25 & View Sensor Data and Alerts & Farmer, Administrator & Hiển thị biểu đồ dữ liệu cảm biến theo thời gian, so sánh giữa các ô đất/kỳ và theo dõi cảnh báo vượt ngưỡng. \\ \hline
+UC-26 & Manage Product Inventory & Farmer, Administrator & Tạo/cập nhật danh mục nông sản thật và điều chỉnh số lượng tồn kho kèm lịch sử biến động. \\ \hline
+UC-27 & Process Redemption Requests & Farmer, Administrator & Duyệt đơn, từ chối (hoàn tiền và nhả tồn giữ), chuyển trạng thái giao hàng (nhập mã vận đơn) và xác nhận đã giao (trừ kho thật). \textit{Bao hàm UC-21.} \\ \hline
+UC-28 & Export Data (Own Scope) & Farmer, Administrator & Xuất dữ liệu canh tác, cảm biến, thống kê người chơi và giao dịch đổi thưởng ra CSV/JSON (Farmer: dữ liệu mình phụ trách; Admin: toàn hệ thống). \\ \hline
+UC-29 & View Audit Logs (Own Scope) & Farmer, Administrator & Xem nhật ký hệ thống ghi lại các thao tác quan trọng (Farmer: dữ liệu mình phụ trách; Admin: toàn bộ hệ thống). \\ \hline
+UC-30 & Manage Users and Roles & Administrator & Quản lý tài khoản người dùng, khóa/mở khóa và phân quyền theo vai trò (\texttt{player}, \texttt{farmer}, \texttt{admin}). \\ \hline
+UC-31 & Manage Crop Catalogue & Administrator & Thêm, sửa, bật/tắt danh mục cây trồng ảo và thật, thời gian sinh trưởng, sản lượng và level mở khóa. \\ \hline
+UC-32 & Manage Reward Rules and Limits & Administrator & Cấu hình điều kiện đổi thưởng, trạng thái áp dụng, level tối thiểu, số lượng tối đa mỗi đơn và hạn mức theo tháng. \\ \hline
+UC-33 & Configure Sensor Thresholds & Administrator & Thiết lập ngưỡng bình thường (\texttt{ok}), cảnh báo (\texttt{warn}) và nguy hiểm (\texttt{critical}) cho từng loại cây và chỉ số cảm biến. \\ \hline
+UC-34 & Configure Game Settings & Administrator & Quản lý cấu hình toàn hệ thống: phí sàn giao dịch, quy tắc đồng bộ ảo--thật, ngưỡng dữ liệu cũ (\texttt{stale}) và các tham số game. \\ \hline
+UC-35 & Adjust Player Coins & Administrator & Điều chỉnh cộng/trừ coin thủ công cho người chơi, có bảo vệ trùng lặp (Idempotency-Key) và bắt buộc ghi audit log. \\ \hline
+UC-36 & Update Product Prices & Scheduler, AI Service & Định kỳ tính lại giá động trên thị trường dựa trên cung--cầu và đề xuất từ AI (giới hạn trong biên độ cho phép, fallback theo công thức) và lưu snapshot giá. \\ \hline
+UC-37 & Update Crop Status & Scheduler & Định kỳ cập nhật giai đoạn sinh trưởng cây ảo, phạt khô hạn, héo và hiệu ứng đồng bộ từ dữ liệu cảm biến thật. \\ \hline
+UC-38 & Ingest Sensor Data & IoT Platform & Tiếp nhận, kiểm tra hợp lệ, chuẩn hóa, chống trùng và lưu dữ liệu cảm biến; ghi log gói lỗi, cập nhật trạng thái thiết bị và kích hoạt cảnh báo ngưỡng. \\ \hline
 \end{longtable}
-\todo{Thêm use case diagram (images/diagrams) nếu giảng viên yêu cầu hình}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{images/diagrams/Cronks-UseCase-final.png}
+    \caption{Sơ đồ Use Case tổng quát hệ thống Cronks}
+    \label{fig:usecase-cronks}
+\end{figure}
 
 \section{Yêu cầu Chức năng}
 \subsection{Luồng Màn hình (Screen Flow)}
