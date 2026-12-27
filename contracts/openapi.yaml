@@ -125,6 +125,108 @@ paths:
                 "429":
                     $ref: "#/components/responses/TooManyRequests"
 
+    /auth/web/login:
+        post:
+            tags: [Auth]
+            summary: Đăng nhập Web
+            description: |
+                Web cùng nguồn. Kiểm tra Origin, X-Cronks-Web và JSON.
+                Cookie HttpOnly refreshToken giới hạn trong /api/v1/auth/web.
+            security: []
+            parameters:
+                - $ref: "#/components/parameters/WebHeader"
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/LoginRequest"
+            responses:
+                "200":
+                    description: Trả access token và cập nhật cookie phiên Web
+                    headers:
+                        Set-Cookie:
+                            schema:
+                                type: string
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/WebTokensEnvelope"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+
+    /auth/web/refresh:
+        post:
+            tags: [Auth]
+            summary: Cấp lại phiên Web sau đăng nhập Google hoặc khi token hết hạn
+            description: |
+                Web cùng nguồn. Kiểm tra Origin, X-Cronks-Web và JSON.
+                Cookie HttpOnly refreshToken giới hạn trong /api/v1/auth/web.
+            security: [{ WebSession: [] }]
+            parameters:
+                - $ref: "#/components/parameters/WebHeader"
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+            responses:
+                "200":
+                    description: Trả access token và cập nhật cookie phiên Web
+                    headers:
+                        Set-Cookie:
+                            schema:
+                                type: string
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/WebTokensEnvelope"
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+
+    /auth/web/logout:
+        post:
+            tags: [Auth]
+            summary: Đăng xuất Web
+            description: |
+                Web cùng nguồn. Kiểm tra Origin, X-Cronks-Web và JSON.
+                Cookie HttpOnly refreshToken giới hạn trong /api/v1/auth/web.
+            security: [{ WebSession: [] }]
+            parameters:
+                - $ref: "#/components/parameters/WebHeader"
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+            responses:
+                "204":
+                    description: Đã kết thúc phiên Web
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+
     /auth/login:
         post:
             tags: [Auth]
@@ -914,12 +1016,24 @@ paths:
 
 components:
     securitySchemes:
+        WebSession:
+            type: apiKey
+            in: cookie
+            name: refreshToken
         BearerAuth:
             type: http
             scheme: bearer
             bearerFormat: JWT
 
     parameters:
+        WebHeader:
+            in: header
+            name: X-Cronks-Web
+            required: true
+            schema:
+                type: string
+                enum: ["1"]
+
         IdempotencyKey:
             name: Idempotency-Key
             in: header
@@ -1250,6 +1364,23 @@ components:
                 createdAt:
                     type: string
                     format: date-time
+
+        WebTokensEnvelope:
+            type: object
+            required: [status, statusCode, data]
+            properties:
+                status:
+                    type: string
+                statusCode:
+                    type: integer
+                data:
+                    type: object
+                    required: [accessToken, expiresIn]
+                    properties:
+                        accessToken:
+                            type: string
+                        expiresIn:
+                            type: integer
 
         AuthTokensEnvelope:
             type: object

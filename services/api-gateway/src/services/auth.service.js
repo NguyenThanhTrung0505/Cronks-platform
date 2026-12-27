@@ -52,7 +52,7 @@ const generateUniqueUsername = async (email, tx) => {
 
     let username = baseUsername;
 
-    while (await AuthRepository.checkUser((email = null), username, tx)) {
+    while (await AuthRepository.findUserByUsername(username, tx)) {
         const suffix = Math.floor(1000 + Math.random() * 9000);
         username = `${baseUsername.slice(0, 25)}${suffix}`;
     }
@@ -95,7 +95,7 @@ const AuthService = {
 
             await AuthRepository.createEmailVerification(
                 {
-                    userId: user.userId,
+                    userId: user.id,
                     email,
                     purpose: OTP_PURPOSE.register,
                     codeHash: otpHash,
@@ -139,7 +139,7 @@ const AuthService = {
             throw new AppError("OTP đã hết hạn");
         }
 
-        const isValid = verifyOtp(otp, verification.codeHash);
+        const isValid = await verifyOtp(otp, verification.codeHash);
         if (!isValid) {
             await AuthRepository.incrementOtpAttempts(
                 verification.id,
@@ -152,6 +152,7 @@ const AuthService = {
         await withTransaction(async (tx) => {
             await AuthRepository.consumeOtp(verification.id, tx);
             await AuthRepository.activateUser(user.id, tx);
+            await AuthRepository.ensurePlayerProfile(user, tx);
         });
         return true;
     },
@@ -177,7 +178,7 @@ const AuthService = {
         }
 
         const otp = generateOtp();
-        const codeHash = hashOtp(otp);
+        const codeHash = await hashOtp(otp);
         const expiresAt = getOtpExpiry();
 
         await withTransaction(async (tx) => {
@@ -427,7 +428,7 @@ const AuthService = {
         }
 
         const otp = generateOtp();
-        const codeHash = hashOtp(otp);
+        const codeHash = await hashOtp(otp);
         const expiresAt = getOtpExpiry();
 
         await withTransaction(async (tx) => {
@@ -759,6 +760,7 @@ const AuthService = {
                 );
             }
 
+            await AuthRepository.ensurePlayerProfile(userRecord, tx);
             await AuthRepository.resetLoginFailure(userRecord.id, tx);
             await AuthRepository.updateLastLogin(userRecord.id, tx);
             await AuthRepository.createRefreshToken(

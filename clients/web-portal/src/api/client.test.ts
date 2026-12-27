@@ -9,7 +9,7 @@ const profile = {
   username: 'user',
   email: 'user@example.test',
 }
-const tokens = { accessToken: 'fixture-a', refreshToken: 'fixture-b' }
+const tokens = { accessToken: 'fixture-a' }
 const ok = (data: unknown) => Response.json({ data })
 const fail = (status: number) => Response.json({ error: { requestId: 'req-test' } }, { status })
 afterEach(() => vi.unstubAllGlobals())
@@ -32,7 +32,7 @@ describe('Gateway', () => {
       vi.stubGlobal('fetch', request)
       const api = new Gateway(base)
       expect(await api.login(' user ', 'fixture')).toEqual(profile)
-      expect(request.mock.calls[0][0]).toBe(url + '/auth/login')
+      expect(request.mock.calls[0][0]).toBe(url + '/auth/web/login')
       expect(JSON.parse(String(request.mock.calls[0][1]?.body))).toEqual({
         identifier: 'user',
         password: 'fixture',
@@ -45,10 +45,16 @@ describe('Gateway', () => {
     },
   )
   it('xử lý lỗi công khai của Express khi không có error.code', async () => {
-    const error: Schema['ErrorResponse'] = { status: 'error', statusCode: 429, message: 'Thử lại sau' }
+    const error: Schema['ErrorResponse'] = {
+      status: 'error',
+      statusCode: 429,
+      message: 'Thử lại sau',
+    }
     const request = vi
       .fn()
-      .mockResolvedValue(Response.json(error, { status: 429, headers: { 'X-Request-Id': 'req-19' } }))
+      .mockResolvedValue(
+        Response.json(error, { status: 429, headers: { 'X-Request-Id': 'req-19' } }),
+      )
     vi.stubGlobal('fetch', request)
     await expect(new Gateway().login('tester', 'test')).rejects.toMatchObject({
       status: 429,
@@ -59,21 +65,20 @@ describe('Gateway', () => {
   })
   it('dùng chung một lần refresh cho hai 401 và giữ khóa của từng lần ghi', async () => {
     const request = vi.fn<typeof fetch>(async (path, init) => {
-      if (path === '/auth/login') return ok(tokens)
+      if (path === '/auth/web/login') return ok(tokens)
       if (path === '/auth/me') return ok(profile)
-      if (path === '/auth/refresh') return ok({ accessToken: 'fresh', refreshToken: 'new' })
+      if (path === '/auth/web/refresh') return ok({ accessToken: 'fresh' })
       if (new Headers(init?.headers).get('Authorization') === 'Bearer fresh') return ok('saved')
       return fail(401)
     })
     vi.stubGlobal('fetch', request)
     const api = new Gateway('')
     await api.login('user', 'fixture')
-    expect(await Promise.all([api.authorized('/first', {}), api.authorized('/second', {})])).toEqual([
-      'saved',
-      'saved',
-    ])
+    expect(
+      await Promise.all([api.authorized('/first', {}), api.authorized('/second', {})]),
+    ).toEqual(['saved', 'saved'])
     const calls = request.mock.calls
-    expect(calls.filter(([p]) => p === '/auth/refresh')).toHaveLength(1)
+    expect(calls.filter(([p]) => p === '/auth/web/refresh')).toHaveLength(1)
     const keys = (path: string) =>
       calls
         .filter(([p]) => p === path)
@@ -92,7 +97,10 @@ describe('Gateway', () => {
       .mockResolvedValueOnce(fail(status))
     vi.stubGlobal('fetch', request)
     const api = new Gateway()
-    await expect(api.login('user', 'fixture')).rejects.toMatchObject({ status, requestId: 'req-test' })
+    await expect(api.login('user', 'fixture')).rejects.toMatchObject({
+      status,
+      requestId: 'req-test',
+    })
     await expect(api.me()).rejects.toMatchObject({ status: 401 })
     expect(request).toHaveBeenCalledTimes(2)
   })

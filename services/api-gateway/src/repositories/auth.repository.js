@@ -12,11 +12,24 @@ const AuthRepository = {
         }).first();
     },
 
+    findUserByUsername: async (username, tx = db) => {
+        return tx.orm.cronks_core.User.whereUnique({ username }).first();
+    },
+
     checkUser: async (email, username, tx = db) => {
-        return await tx.orm.cronks_core.User.whereUnique({
-            email,
-            username,
-        }).first();
+        const users = tx.orm.cronks_core.User;
+        return (await users.whereUnique({ email }).first()) ||
+            users.whereUnique({ username }).first();
+    },
+
+    ensurePlayerProfile: async (user, tx) => {
+        if (user.role !== "player") return;
+        const profiles = tx.orm.cronks_core.PlayerProfile;
+        if (await profiles.whereUnique({ userId: user.id }).first()) return;
+        await profiles.create({
+            userId: user.id,
+            displayName: (user.fullName || user.username).slice(0, 50),
+        });
     },
 
     createUser: async (

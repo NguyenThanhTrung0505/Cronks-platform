@@ -1,9 +1,9 @@
 import ms from "ms";
+import { sessionCookie, setWebCookie } from "./web-session.controller";
 import {
     FRONTEND_URL,
     GOOGLE_OAUTH_COOKIE_MAX_AGE,
     GOOGLE_OAUTH_COOKIE_NAME,
-    REFRESH_TOKEN_COOKIE_NAME,
 } from "../common/constant/app.constant";
 import { responseSuccess } from "../common/helpers/response.helper";
 import AuthService from "../services/auth.service";
@@ -21,9 +21,9 @@ const redirectOAuthError = (res, code) => {
 
 export const oauthCookieOptions = {
     httpOnly: true,
-    secure: "production",
+    secure: sessionCookie.secure,
     sameSite: "lax",
-    path: "/",
+    path: "/api/v1/auth/google",
 };
 
 const AuthController = {
@@ -219,6 +219,7 @@ const AuthController = {
     },
 
     googleLogin: async (req, res, next) => {
+        res.set("Cache-Control", "no-store");
         try {
             const { url, state, verifier } = createGoogleAuth();
             res.cookie(
@@ -231,11 +232,15 @@ const AuthController = {
             );
             return res.redirect(url);
         } catch (error) {
+            if (error.statusCode === 503 && FRONTEND_URL) {
+                return redirectOAuthError(res, "google_unavailable");
+            }
             next(error);
         }
     },
 
     googleCallback: async (req, res) => {
+        res.set("Cache-Control", "no-store");
         const cookies = req.cookies || {};
         const rawCookie = cookies[GOOGLE_OAUTH_COOKIE_NAME];
         res.clearCookie(GOOGLE_OAUTH_COOKIE_NAME, oauthCookieOptions);
@@ -270,13 +275,7 @@ const AuthController = {
                 ipAddress: req.ip || null,
             });
 
-            res.cookie(REFRESH_TOKEN_COOKIE_NAME, data.refreshToken, {
-                httpOnly: true,
-                sameSite: "lax",
-                maxAge: data.refreshTokenMaxAgeMs,
-                path: "/",
-            });
-
+            setWebCookie(res, data.refreshToken);
             return res.redirect(`${FRONTEND_URL}/auth/callback?status=success`);
         } catch (error) {
             const errorCode =

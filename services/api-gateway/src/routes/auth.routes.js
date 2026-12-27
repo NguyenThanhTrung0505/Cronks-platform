@@ -23,6 +23,8 @@ import verifyToken from "../common/middlewares/verify.middleware";
 import AuthController from "../controllers/auth.controller";
 import { authorizeRoles } from "../common/middlewares/authorize.middleware";
 
+import { webOnly, loginWeb, refreshWeb, logoutWeb } from "../controllers/web-session.controller";
+
 const AuthRoutes = Router();
 const limiter = createRateLimit({ windowMs: WINDOWMS, max: AUTH_RATE_MAX });
 
@@ -46,6 +48,10 @@ AuthRoutes.post(
     validate(resendOtpBody),
     AuthController.resendOtp,
 );
+
+AuthRoutes.post("/web/login", limiter, webOnly, validate(loginBody), loginWeb);
+AuthRoutes.post("/web/refresh", limiter, webOnly, refreshWeb);
+AuthRoutes.post("/web/logout", limiter, webOnly, logoutWeb);
 
 AuthRoutes.post("/login", limiter, validate(loginBody), AuthController.login);
 

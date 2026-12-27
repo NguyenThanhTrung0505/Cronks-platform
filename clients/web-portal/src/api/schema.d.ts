@@ -171,6 +171,156 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/web/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đăng nhập Web
+         * @description Web cùng nguồn. Kiểm tra Origin, X-Cronks-Web và JSON.
+         *     Cookie HttpOnly refreshToken giới hạn trong /api/v1/auth/web.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Cronks-Web": components["parameters"]["WebHeader"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LoginRequest"];
+                };
+            };
+            responses: {
+                /** @description Trả access token và cập nhật cookie phiên Web */
+                200: {
+                    headers: {
+                        "Set-Cookie"?: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WebTokensEnvelope"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                429: components["responses"]["TooManyRequests"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/web/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cấp lại phiên Web sau đăng nhập Google hoặc khi token hết hạn
+         * @description Web cùng nguồn. Kiểm tra Origin, X-Cronks-Web và JSON.
+         *     Cookie HttpOnly refreshToken giới hạn trong /api/v1/auth/web.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Cronks-Web": components["parameters"]["WebHeader"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            responses: {
+                /** @description Trả access token và cập nhật cookie phiên Web */
+                200: {
+                    headers: {
+                        "Set-Cookie"?: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WebTokensEnvelope"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                429: components["responses"]["TooManyRequests"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/web/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đăng xuất Web
+         * @description Web cùng nguồn. Kiểm tra Origin, X-Cronks-Web và JSON.
+         *     Cookie HttpOnly refreshToken giới hạn trong /api/v1/auth/web.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Cronks-Web": components["parameters"]["WebHeader"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            responses: {
+                /** @description Đã kết thúc phiên Web */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["BadRequest"];
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                429: components["responses"]["TooManyRequests"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -1667,6 +1817,14 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        WebTokensEnvelope: {
+            status: string;
+            statusCode: number;
+            data: {
+                accessToken: string;
+                expiresIn: number;
+            };
+        };
         AuthTokensEnvelope: {
             /** @example success */
             status: string;
@@ -2260,6 +2418,7 @@ export interface components {
         };
     };
     parameters: {
+        WebHeader: "1";
         /** @description UUID mới cho mỗi ý định. Retry phải giữ nguyên key. */
         IdempotencyKey: string;
         Limit: number;

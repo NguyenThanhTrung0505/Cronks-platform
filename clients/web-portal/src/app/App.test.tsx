@@ -3,17 +3,24 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-vi.hoisted(() => {
-  vi.stubEnv('VITE_ENABLE_MOCK', 'true')
+import { Gateway } from '@/api/client'
+import { accounts } from '@/mock/accounts'
+// Only these route tests render the local marketplace and sensor fixtures.
+vi.mock('./PendingPage', () => import('@/features/Portal'))
+vi.mock('@/features/sensors/gateway', async () => {
+  const { demoSource } = await import('@/mock/sensors')
+  return { gatewaySource: () => demoSource }
 })
 import App from './App'
 
 beforeEach(() => {
+  vi.spyOn(Gateway.prototype, 'logout').mockResolvedValue(undefined)
   vi.stubGlobal('scrollTo', vi.fn())
   vi.stubGlobal('fetch', vi.fn())
 })
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   sessionStorage.clear()
   localStorage.clear()
   vi.unstubAllGlobals()
@@ -26,10 +33,13 @@ function visit(path: string) {
     </MemoryRouter>,
   )
 }
-async function signIn() {
-  fireEvent.click(await screen.findByRole('button', { name: 'Đăng nhập thử' }))
+async function signIn(account = accounts[0]) {
+  vi.spyOn(Gateway.prototype, 'login').mockResolvedValueOnce(account)
+  const identifier = await screen.findByLabelText('Email hoặc tên đăng nhập')
+  fireEvent.change(identifier, { target: { value: account.email } })
+  fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'test' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }))
 }
-
 it('giữ URL đơn riêng qua đăng nhập, không chuyển hướng lần hai', async () => {
   visit('/market/orders?order=CR-025')
   await signIn()
@@ -38,13 +48,12 @@ it('giữ URL đơn riêng qua đăng nhập, không chuyển hướng lần hai
   ).toBeTruthy()
   expect(fetch).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }))
-  expect(await screen.findByRole('button', { name: 'Đăng nhập thử' })).toBeTruthy()
+  expect(await screen.findByRole('button', { name: 'Đăng nhập' })).toBeTruthy()
   expect(screen.queryByText(/CR-025/)).toBeNull()
 })
-it('không cho tài khoản player vào đường dẫn admin dù chọn tab Admin', async () => {
+it('không cho tài khoản player vào đường dẫn admin', async () => {
   visit('/admin/users')
-  fireEvent.click(await screen.findByRole('button', { name: 'Admin' }))
-  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'sangfarm@cronks.example' } })
+  expect(screen.queryByRole('button', { name: 'Admin' })).toBeNull()
   await signIn()
   expect(await screen.findByRole('heading', { name: /403/ })).toBeTruthy()
   expect(screen.queryByRole('table')).toBeNull()
@@ -63,8 +72,7 @@ it('trả về 404 khi thiếu route', async () => {
 
 it('đăng xuất từ trang cảm biến không chuyển người chơi tiếp theo vào vườn của nông dân', async () => {
   visit('/dashboard/sensors?plot=A-01')
-  fireEvent.click(await screen.findByRole('button', { name: 'Nông dân' }))
-  await signIn()
+  await signIn(accounts[1])
   expect(await screen.findByRole('slider', {}, { timeout: 3500 })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }))
   await signIn()

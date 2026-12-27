@@ -1,6 +1,6 @@
 import { activeUser, type Schema } from '@/app/access'
 
-type Tokens = Pick<Schema['AuthTokensEnvelope']['data'], 'accessToken' | 'refreshToken'>
+type Tokens = Pick<Schema['WebTokensEnvelope']['data'], 'accessToken'>
 // Gateway exposes HTTP status and message. Some services also supply a machine code.
 const messages = {
   AUTH_INVALID: 'Thông tin đăng nhập không đúng hoặc phiên đã hết hạn.',
@@ -26,7 +26,9 @@ export class ApiError extends Error {
   requestId?: string
   constructor(status: number, code?: unknown, requestId?: string) {
     const key =
-      typeof code === 'string' && Object.hasOwn(messages, code) ? (code as MessageKey) : byStatus[status]
+      typeof code === 'string' && Object.hasOwn(messages, code)
+        ? (code as MessageKey)
+        : byStatus[status]
     super(key ? messages[key] : 'Không thể xử lý phản hồi từ hệ thống.')
     this.status = status
     this.code = key ?? 'UNKNOWN'
@@ -55,8 +57,11 @@ export class Gateway {
         method: body === undefined ? 'GET' : 'POST',
         signal,
         cache: 'no-store',
+        credentials: 'same-origin',
+        redirect: 'error',
         headers: {
           Accept: 'application/json',
+          ...(path.startsWith('/auth/web/') && { 'X-Cronks-Web': '1' }),
           ...(body !== undefined && { 'Content-Type': 'application/json' }),
           ...(bearer && { Authorization: 'Bearer ' + bearer }),
           ...(key && { 'Idempotency-Key': key }),
@@ -74,34 +79,83 @@ export class Gateway {
       throw new ApiError(
         res.status,
         json?.error?.code,
-        json?.error?.requestId ?? json?.requestId ?? json?.request_id ?? res.headers.get('X-Request-Id'),
+        json?.error?.requestId ??
+          json?.requestId ??
+          json?.request_id ??
+          res.headers.get('X-Request-Id'),
       )
     if (!json || !Object.hasOwn(json, 'data')) throw new ApiError(502)
     return json.data
   }
   private setTokens(data: Tokens, signal: AbortSignal) {
     signal.throwIfAborted()
-    if (
-      !data ||
-      typeof data.accessToken !== 'string' ||
-      !data.accessToken ||
-      typeof data.refreshToken !== 'string' ||
-      !data.refreshToken
-    )
-      throw new ApiError(502)
-    this.tokens = { accessToken: data.accessToken, refreshToken: data.refreshToken }
+    if (!data || typeof data.accessToken !== 'string' || !data.accessToken) throw new ApiError(502)
+    this.tokens = { accessToken: data.accessToken }
   }
   async login(login: string, password: string) {
     this.clear()
     const signal = this.controller.signal
     const payload: Schema['LoginRequest'] = { identifier: login.trim(), password }
-    this.setTokens(await this.send('/auth/login', payload), signal)
+    return this.openSession(await this.send('/auth/web/login', payload), signal)
+  }
+  private async openSession(data: Tokens, signal: AbortSignal) {
+    this.setTokens(data, signal)
     try {
       return await this.me()
     } catch (e) {
       if (!signal.aborted) this.clear()
       throw e
     }
+  }
+  get googleUrl() {
+    return this.base + '/auth/google'
+  }
+  async resume() {
+    this.clear()
+    const signal = this.controller.signal
+    const tokens = await this.send(
+      '/auth/web/refresh',
+      {},
+      undefined,
+      undefined,
+      AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+    )
+    return this.openSession(tokens, signal)
+  }
+  private async postEmail(path: string, payload: unknown) {
+    return this.send(
+      '/auth/' + path,
+      payload,
+      undefined,
+      undefined,
+      AbortSignal.any([this.controller.signal, AbortSignal.timeout(20000)]),
+    )
+  }
+  async register({ username, email, password }: Schema['RegisterRequest']) {
+    const result = await this.postEmail('register', { username, email, password })
+    if (!result || typeof result !== 'object') throw new ApiError(502)
+  }
+  async resendOtp(payload: Schema['EmailRequest']) {
+    if ((await this.postEmail('resend-otp', payload)) !== true) throw new ApiError(502)
+  }
+  async verifyEmail(payload: Schema['VerifyEmailRequest']) {
+    if ((await this.postEmail('verify-email', payload)) !== true) throw new ApiError(502)
+  }
+  async forgotPassword(payload: Schema['EmailRequest']) {
+    if ((await this.postEmail('forgot-password', payload)) !== true) throw new ApiError(502)
+  }
+  async verifyResetOtp(payload: Schema['VerifyEmailRequest']): Promise<string> {
+    const data = await this.postEmail('forgot-password/verify-otp', payload)
+    if (
+      typeof data?.resetToken !== 'string' ||
+      !data.resetToken.trim() ||
+      data.resetToken.length > 512
+    )
+      throw new ApiError(502)
+    return data.resetToken
+  }
+  async resetPassword(payload: Schema['ResetPasswordRequest']) {
+    if ((await this.postEmail('reset-password', payload)) !== true) throw new ApiError(502)
   }
   async me() {
     const user: unknown = await this.authorized('/auth/me')
@@ -115,8 +169,8 @@ export class Gateway {
     try {
       this.setTokens(
         await this.send(
-          '/auth/refresh',
-          { refreshToken: this.tokens?.refreshToken },
+          '/auth/web/refresh',
+          {},
           undefined,
           undefined,
           AbortSignal.any([signal, AbortSignal.timeout(10000)]),
@@ -174,12 +228,6 @@ export class Gateway {
     const tokens = this.tokens
     this.clear()
     if (tokens)
-      await this.send(
-        '/auth/logout',
-        { refreshToken: tokens.refreshToken },
-        tokens.accessToken,
-        crypto.randomUUID(),
-        AbortSignal.timeout(5000),
-      )
+      await this.send('/auth/web/logout', {}, undefined, undefined, AbortSignal.timeout(5000))
   }
 }

@@ -44,7 +44,6 @@ import {
   type Metric,
   type Period,
   type Sample,
-  type Source,
 } from './model'
 import { pollSeconds, useSensorFeed } from './useSensorFeed'
 import './sensors.css'
@@ -57,11 +56,6 @@ const icons = {
   ph: FlaskConical,
   ec: Zap,
 }
-const simulation: Source | null =
-  import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCK === 'true'
-    ? async (...args) => (await import('@/mock/sensors')).demoSource(...args)
-    : null
-
 function GardenList({
   gardens,
   current,
@@ -200,7 +194,7 @@ export default function SensorPage({
   api: Gateway
   onExpired: () => void
 }) {
-  const source = useMemo(() => simulation ?? gatewaySource(api), [api])
+  const source = useMemo(() => gatewaySource(api), [api])
   const [params, setParams] = useSearchParams()
   const plot = params.get('plot')
   const [metric, select] = useState<Metric>('temperature')
@@ -466,7 +460,7 @@ export default function SensorPage({
       <footer className="between mt-3">
         <div>
           <p className="text-sm">
-            {sourceNames[sample?.source ?? (simulation ? 'demo' : 'gateway')]} · Giờ Việt Nam (UTC+7)
+            {sourceNames[sample?.source ?? 'gateway']} · Giờ Việt Nam (UTC+7)
           </p>
           {checked && (
             <small>

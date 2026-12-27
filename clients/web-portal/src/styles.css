@@ -469,69 +469,34 @@
   }
   .login {
     min-height: 100svh;
-    background: #fefffa;
+    background: #fff;
     padding: 16px;
     display: grid;
-    grid-template-columns: 51% 1fr;
+    grid-template-columns: 50% minmax(0, 1fr);
   }
   .land {
     position: relative;
     border-radius: 25px;
     background:
-      linear-gradient(180deg, transparent 38%, #002a1040 56%, #002511fa 100%),
+      linear-gradient(180deg, #0525188a, transparent 26%, transparent 48%, #072d1ad9 100%),
       #105039 url('/farm.webp') center/cover;
     overflow: hidden;
   }
-  .pin {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: white;
-    border-radius: 15px;
-    padding: 10px 18px 10px 10px;
+  .land .brand {
     position: absolute;
-    color: #53675b;
-    font-size: 12px;
-    box-shadow: 0 8px 26px #0b2a111c;
+    left: 7%;
+    top: clamp(28px, 5vh, 58px);
+    color: white;
+    text-shadow: 0 1px 12px #00281244;
   }
-  .pin b {
-    display: block;
-    font-size: 18px;
-    color: var(--color-ink);
-  }
-  .pin:before,
-  .pin:after {
-    position: absolute;
-    content: '';
-    left: 50%;
-    background: white;
-    top: 100%;
-    width: 1px;
-    height: 42px;
-  }
-  .pin:after {
-    border-radius: 50%;
-    top: calc(100% + 38px);
-    width: 10px;
-    height: 10px;
-    margin-left: -4.5px;
-  }
-  .temp {
-    left: 15%;
-    top: 20%;
-  }
-  .soil {
-    right: 14%;
-    top: 39%;
-  }
-  .soil .icon-box {
-    background: #f6eaff;
-    color: #9d27cf;
+  .land .brand img {
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px #ffffff45;
   }
   .slogan {
     position: absolute;
-    left: 8%;
-    bottom: 8%;
+    left: 7%;
+    bottom: 7%;
     color: white;
     font-size: clamp(30px, 3.35vw, 62px);
     font-weight: 700;
@@ -542,26 +507,13 @@
     font-style: normal;
     color: #caff70;
   }
-  .slogan span {
-    font-size: 16px;
-    letter-spacing: 0;
-    font-weight: 500;
-  }
   .login-right {
     display: grid;
     place-items: center;
     padding-block: 24px;
   }
-  .login-box {
-    width: min(78%, 458px);
-    min-height: 685px;
-  }
-  .login-box .brand {
-    font-size: 32px;
-    margin-bottom: 32px;
-  }
   .login-box h1 {
-    font-size: clamp(29px, 2.65vw, 40px);
+    font-size: clamp(28px, 2.45vw, 36px);
     margin-bottom: 7px;
   }
   .tabs {
@@ -603,32 +555,6 @@
     color: #506556;
     padding: 11px;
   }
-  .login-options,
-  .login-options label,
-  .login-options span {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #53665a;
-    font-size: 13px;
-    font-weight: 400;
-  }
-  .login-options {
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-  .login-options svg {
-    color: var(--color-primary);
-  }
-  .login-foot {
-    margin-top: 22px;
-    font-size: 14px;
-    text-align: center;
-    color: #586c5f;
-  }
-  .login-foot button {
-    margin-left: 6px;
-  }
   .text-link:hover {
     text-decoration: underline;
   }
@@ -656,9 +582,6 @@
     gap: 14px;
     height: 70px;
   }
-  .login-box {
-    width: 86%;
-  }
 }
 @media (max-width: 960px) {
   .grid3 {
@@ -667,14 +590,6 @@
   }
   .login {
     grid-template-columns: 43% 1fr;
-  }
-  .temp {
-    left: 6%;
-    top: 17%;
-  }
-  .soil {
-    right: 6%;
-    top: 42%;
   }
   .page {
     padding-top: 24px;
@@ -695,29 +610,24 @@
     padding: 12px;
   }
   .land {
-    height: 150px;
-    border-radius: 18px;
+    height: clamp(88px, 16svh, 140px);
+    border-radius: 17px;
     background-position: center 60%;
   }
-  .slogan {
-    font-size: 23px;
+  .land::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, #07251391, transparent 80%);
+  }
+  .land .brand {
     left: 6%;
-    bottom: 12%;
-  }
-  .slogan span {
-    font-size: 12px;
-    margin-bottom: 8px;
-  }
-  .pin {
-    display: none;
-  }
-  .login-box {
-    width: 94%;
-    min-height: 0;
-  }
-  .login-box .brand {
+    top: 50%;
+    transform: translateY(-50%);
     font-size: 25px;
-    margin-bottom: 18px;
+  }
+  .slogan {
+    display: none;
   }
   .tabs {
     margin: 20px 0;

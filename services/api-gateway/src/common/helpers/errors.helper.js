@@ -46,7 +46,7 @@ export class NotFoundError extends AppError {
 export class ConflictError extends AppError {
     constructor(message = "Dữ liệu bị trùng lặp hoặc xung đột trạng thái") {
         super(message);
-        this.statusCode = statusCodes.ConflictError;
+        this.statusCode = statusCodes.CONFLICT;
         this.errors = "CONFLICT";
     }
 }

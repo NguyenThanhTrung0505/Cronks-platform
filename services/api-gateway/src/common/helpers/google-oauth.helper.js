@@ -1,22 +1,27 @@
 import { OAuth2Client } from "google-auth-library";
 import crypto from "node:crypto";
 import {
-    FRONTEND_URL,
     GOOGLE_CALLBACK_URL,
     GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET,
 } from "../constant/app.constant";
 import { AppError } from "./errors.helper";
 
-if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET || !GOOGLE_CALLBACK_URL) {
-    throw new AppError("Thiếu cấu hình Google OAuth");
+function oauthClient() {
+    if (
+        !GOOGLE_CLIENT_ID?.trim() ||
+        GOOGLE_CLIENT_ID.trim() === "your_id" ||
+        !GOOGLE_CLIENT_SECRET?.trim() ||
+        !GOOGLE_CALLBACK_URL?.trim()
+    ) {
+        throw new AppError("Thiếu cấu hình Google OAuth", 503);
+    }
+    return new OAuth2Client(
+        GOOGLE_CLIENT_ID.trim(),
+        GOOGLE_CLIENT_SECRET.trim(),
+        GOOGLE_CALLBACK_URL.trim(),
+    );
 }
-
-const client = new OAuth2Client(
-    GOOGLE_CLIENT_ID.trim(),
-    GOOGLE_CLIENT_SECRET.trim(),
-    GOOGLE_CALLBACK_URL.trim(),
-);
 
 const SCOPES = ["openid", "email", "profile"];
 const randomString = () => crypto.randomBytes(32).toString("base64url");
@@ -35,7 +40,7 @@ export const createGoogleAuth = () => {
     const state = randomString();
     const { verifier, challenge } = generatePKCE();
 
-    const url = client.generateAuthUrl({
+    const url = oauthClient().generateAuthUrl({
         scope: SCOPES,
         state,
         prompt: "select_account",
@@ -55,6 +60,7 @@ export const getGoogleProfile = async (code, verifier) => {
     }
 
     try {
+        const client = oauthClient();
         const { tokens } = await client.getToken({
             code,
             codeVerifier: verifier,

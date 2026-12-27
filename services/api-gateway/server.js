@@ -18,7 +18,8 @@ import { setupSwagger } from "./src/common/helpers/swagger.helper";
 const app = express();
 
 app.set("trust proxy", 1);
-app.use(morgan("dev"));
+// OAuth callback query parameters contain transient authorization codes.
+app.use(morgan("dev", { skip: (req) => req.path === "/api/v1/auth/google/callback" }));
 
 app.use(helmet());
 app.use(cors());
