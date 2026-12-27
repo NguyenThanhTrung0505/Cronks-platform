@@ -35,6 +35,8 @@ WHERE id = $1 AND user_id = $2 AND status = 'empty'
 
 Khi gieo hạt, service còn phải kiểm tra giống cây khớp `crop_batches` đang `growing` của ô thật.
 
-## Cần nhóm chốt
+## `plotId` trong API đọc
 
-`GET /iot/plots/{plotId}/latest`: `contracts/openapi.yaml` ghi `plotId` là **ô ảo**, còn quyết định DEC-20261216-04 trong tài liệu phân tích yêu cầu ghi là **ô thật**.
+`/iot/plots/{plotId}/latest` và `/readings` nhận ID **ô thật** theo quyết định DEC-20261216-04. Nông dân và admin không có ô ảo nên cũng chỉ dùng được cách này. Phản hồi luôn có cả `physicalPlotId` và `virtualPlotId`.
+
+Nếu nhóm đổi sang ô ảo thì đặt `PLOT_ID_KIND=virtual` và sửa mô tả trong `contracts/openapi.yaml`, không phải sửa code.

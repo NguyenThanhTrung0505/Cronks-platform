@@ -22,6 +22,7 @@ beforeEach(async () => {
     await db.query("BEGIN");
     await seedMockDevices(db);
     await seedMockDevices(db); // chạy lại không lỗi
+    await db.query("DELETE FROM cronks_iot.sensor_latest"); // số đo worker đã ghi trên máy dev, được rollback
 });
 afterEach(() => db.query("ROLLBACK"));
 
