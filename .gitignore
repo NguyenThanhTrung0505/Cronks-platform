@@ -26,6 +26,7 @@ Thumbs.db
 # Unity generated solution files
 /clients/unity-game/*.slnx
 /clients/unity-game/.vs/
-docs-latex/main.pdf
+docs-latex/baocao.pdf
+docs-latex/tiendo.pdf
 *.fdb_latexmk
 *.fls
