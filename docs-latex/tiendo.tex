@@ -1,0 +1,41 @@
+% !TEX program = xelatex
+\documentclass[11pt]{article}
+\input{preamble}
+\input{progress/thanhvien}
+
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{4pt}
+\renewcommand{\cfttoctitlefont}{\large\bfseries}
+\renewcommand{\contentsname}{Mục lục}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE\bfseries Tiến độ thành viên theo tuần}\par
+    \vspace{0.25cm}
+    {\color{blue!55!gray}\rule{\textwidth}{1.2pt}}\par
+    \vspace{0.3cm}
+    \fcolorbox{gray!40}{gray!8}{
+        \parbox{0.94\textwidth}{\centering\small\itshape
+        \textbf{Ghi chú:} SP là story point của cả task; những task kéo dài 2 tuần sẽ xuất hiện ở cả hai tuần.}
+    }
+\end{center}
+
+\vspace{0.3cm}
+\tableofcontents
+\vspace{0.3cm}
+{\color{gray!50}\hrule}
+\vspace{0.5cm}
+
+\input{progress/tuan01}
+\clearpage\input{progress/tuan02}
+\clearpage\input{progress/tuan03}
+\clearpage\input{progress/tuan04}
+\clearpage\input{progress/tuan05}
+\clearpage\input{progress/tuan06}
+\clearpage\input{progress/tuan07}
+\clearpage\input{progress/tuan08}
+\clearpage\input{progress/tuan09}
+\clearpage\input{progress/tuan10}
+\end{document}

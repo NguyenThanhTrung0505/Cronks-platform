@@ -1,0 +1,68 @@
+\chapter{Gói Phát hành và Hướng dẫn Sử dụng}
+\section{Gói Bàn giao (Deliverable Package)}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{8cm}|>{\raggedright\arraybackslash}p{5cm}|}
+\hline
+\textbf{STT} & \textbf{Hạng mục} & \textbf{Đường dẫn / Vị trí} \\ \hline
+\endfirsthead
+\hline
+\textbf{STT} & \textbf{Hạng mục} & \textbf{Đường dẫn / Vị trí} \\ \hline
+\endhead
+1 & Mã nguồn (Source code) & \\ \hline
+2 & Kịch bản cơ sở dữ liệu (Database scripts) & \\ \hline
+3 & Tệp cài đặt \texttt{cronks-v1.0.apk} & \\ \hline
+4 & Lịch trình và tồn đọng công việc (Backlog) & \\ \hline
+5 & Kịch bản và báo cáo kiểm thử (Test cases \& reports) & \\ \hline
+6 & Danh sách lỗi và vấn đề (Defect \& issue lists) & \\ \hline
+7 & Báo cáo cuối kỳ (Final report) & \\ \hline
+8 & Slide trình chiếu bảo vệ & \\ \hline
+\end{longtable}
+\todo{Điền link sau khi bàn giao}
+
+\section{Hướng dẫn Cài đặt}
+\subsection{Yêu cầu Hệ thống}
+\begin{itemize}
+\item \textbf{Máy chủ (Server):} Linux VPS đã cài đặt Docker và Docker Compose; dung lượng bộ nhớ (RAM) đáp ứng đủ cho mô hình Qwen được chọn.
+\item \textbf{Môi trường phát triển (Development):} Git, Unity (kèm mô-đun Android Build Support), Node.js.
+\item \textbf{Thiết bị người dùng (Client):} Điện thoại Android hoặc trình duyệt web hiện đại.
+\end{itemize}
+
+\subsection{Quy trình Cài đặt}
+\begin{enumerate}
+\item Sao chép kho mã nguồn (clone repository).
+\item Tạo tệp cấu hình biến môi trường (\texttt{.env}) chứa các thông số cho cơ sở dữ liệu, JWT, MQTT và AI.
+\item Khởi chạy các dịch vụ bằng lệnh: \texttt{docker compose up -d --build}.
+\item Chạy script di trú cơ sở dữ liệu (migration) và khởi tạo dữ liệu mẫu (seed data).
+\item Tải mô hình Qwen thông qua Ollama và nạp dữ liệu tri thức cho hệ thống RAG.
+\item Cấu hình tên miền và chứng chỉ TLS trên reverse proxy.
+\item Thiết lập địa chỉ API môi trường production và đóng gói tệp cài đặt APK.
+\end{enumerate}
+\todo{Xác nhận lại lệnh theo repo thật}
+
+\section{Hướng dẫn Sử dụng}
+\subsection{Người chơi (Trò chơi Android)}
+\begin{enumerate}
+\item Cài đặt tệp APK và đăng nhập vào hệ thống.
+\item Làm theo phần hướng dẫn: chọn hạt giống, gieo trồng và tưới nước.
+\item Mở chi tiết một ô đất để theo dõi dữ liệu cảm biến thực tế.
+\item Thu hoạch nông sản và kiểm tra trong kho đồ (inventory).
+\item Ghé thăm thương nhân AI để tham khảo lời khuyên, giao dịch hoặc gửi yêu cầu quy đổi nông sản.
+\end{enumerate}
+\todo{Thêm ảnh chụp từ bản deploy}
+
+\subsection{Nông dân (Cổng thông tin Web)}
+\begin{enumerate}
+\item Đăng nhập vào cổng thông tin web.
+\item Mở bảng điều khiển (dashboard) và chọn khu vườn cần theo dõi.
+\item Xem biểu đồ trực quan và xuất dữ liệu cảm biến.
+\item Xử lý các đơn yêu cầu quy đổi nông sản và cập nhật trạng thái giao hàng.
+\end{enumerate}
+\todo{Thêm ảnh chụp từ bản deploy}
+
+\subsection{Quản trị viên (Cổng thông tin Web)}
+\begin{enumerate}
+\item Đăng nhập với tài khoản quản trị viên (admin).
+\item Quản lý danh sách người dùng và phân quyền vai trò.
+\item Cấu hình danh mục cây trồng, quy tắc phần thưởng, ngưỡng cảnh báo cảm biến và thiết bị IoT.
+\item Phê duyệt hoặc từ chối đơn quy đổi và kiểm tra nhật ký hệ thống (audit logs).
+\end{enumerate}
+\todo{Thêm ảnh chụp từ bản deploy}
