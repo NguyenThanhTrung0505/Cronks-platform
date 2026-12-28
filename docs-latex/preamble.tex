@@ -9,10 +9,28 @@
 \newcommand{\todo}[1]{\textcolor{gray}{\itshape [#1]}\par}
 \usepackage{tikz,float,caption}
 \usepackage[table]{xcolor}
+\definecolor{HeaderBg}{HTML}{DCE6F1}
 \usepackage{indentfirst}
 \setlength{\parindent}{1.27cm}
 \usepackage{changepage}
+\newenvironment{noidung}{
+  \begin{adjustwidth}{1cm}{0cm}
+  \setlength{\parskip}{0.3cm}
+  \setlength{\parindent}{0pt}
+  \ignorespaces
+}{%
+  \end{adjustwidth}%
+}
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
 \captionsetup[figure]{name=Hình}
 \usepackage{placeins}
+
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]
+  {\normalfont\LARGE\bfseries}
+  {\chaptername~\thechapter:}
+  {0.5em}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+

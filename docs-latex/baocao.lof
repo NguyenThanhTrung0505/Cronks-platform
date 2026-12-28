@@ -1,23 +1,25 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Sơ đồ ngữ cảnh (Context diagram)}}{16}{figure.caption.5}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces Luồng màn hình trò chơi}}{18}{figure.caption.6}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces Luồng màn hình cổng thông tin web}}{18}{figure.caption.7}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces Entity Relationship Diagrams Chen's notation}}{19}{figure.caption.8}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Sơ đồ ngữ cảnh (Context diagram)}}{20}{figure.caption.5}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Sơ đồ Use Case tổng quát hệ thống Cronks}}{25}{figure.caption.6}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Luồng màn hình trò chơi}}{26}{figure.caption.7}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Luồng màn hình cổng thông tin web}}{26}{figure.caption.8}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Entity Relationship Diagrams Chen's notation}}{27}{figure.caption.9}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Kiến trúc hệ thống}}{25}{figure.caption.9}%
-\contentsline {figure}{\numberline {4.2}{\ignorespaces Cơ sở dữ liệu}}{27}{figure.caption.10}%
-\contentsline {figure}{\numberline {4.3}{\ignorespaces Các lớp xử lý đăng nhập}}{28}{figure.caption.11}%
-\contentsline {figure}{\numberline {4.4}{\ignorespaces Sơ đồ tuần tự chức năng đăng nhập}}{29}{figure.caption.12}%
-\contentsline {figure}{\numberline {4.5}{\ignorespaces Các lớp xử lý lưu game và thu hoạch}}{30}{figure.caption.13}%
-\contentsline {figure}{\numberline {4.6}{\ignorespaces Sơ đồ tuần tự lưu game và thu hoạch}}{31}{figure.caption.14}%
-\contentsline {figure}{\numberline {4.7}{\ignorespaces Các lớp xử lý thu thập dữ liệu IoT}}{32}{figure.caption.15}%
-\contentsline {figure}{\numberline {4.8}{\ignorespaces Sơ đồ tuần tự thu thập dữ liệu IoT}}{32}{figure.caption.16}%
-\contentsline {figure}{\numberline {4.9}{\ignorespaces Các lớp xử lý giao dịch trên sàn}}{32}{figure.caption.17}%
-\contentsline {figure}{\numberline {4.10}{\ignorespaces Sơ đồ tuần tự giao dịch trên sàn}}{33}{figure.caption.18}%
-\contentsline {figure}{\numberline {4.11}{\ignorespaces Các lớp xử lý quy đổi nông sản}}{33}{figure.caption.19}%
-\contentsline {figure}{\numberline {4.12}{\ignorespaces Sơ đồ tuần tự quy đổi nông sản}}{34}{figure.caption.20}%
-\contentsline {figure}{\numberline {4.13}{\ignorespaces Các lớp xử lý thương nhân AI}}{34}{figure.caption.21}%
-\contentsline {figure}{\numberline {4.14}{\ignorespaces Sơ đồ tuần tự thương nhân AI}}{35}{figure.caption.22}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Kiến trúc hệ thống}}{33}{figure.caption.10}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Cơ sở dữ liệu}}{35}{figure.caption.11}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Các lớp xử lý đăng nhập}}{36}{figure.caption.12}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Sơ đồ tuần tự chức năng đăng nhập}}{37}{figure.caption.13}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Các lớp xử lý lưu game và thu hoạch}}{38}{figure.caption.14}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Sơ đồ tuần tự lưu game và thu hoạch}}{39}{figure.caption.15}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Các thành phần xử lý dữ liệu IoT: luồng ghi (trên) và luồng đọc (dưới)}}{40}{figure.caption.16}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces Sơ đồ tuần tự thu thập dữ liệu IoT}}{41}{figure.caption.17}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces Sơ đồ tuần tự đọc và xuất dữ liệu IoT}}{41}{figure.caption.18}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces Các lớp xử lý giao dịch trên sàn}}{42}{figure.caption.19}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Sơ đồ tuần tự giao dịch trên sàn}}{43}{figure.caption.20}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces Các lớp xử lý quy đổi nông sản}}{43}{figure.caption.21}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces Sơ đồ tuần tự quy đổi nông sản}}{44}{figure.caption.22}%
+\contentsline {figure}{\numberline {4.14}{\ignorespaces Các lớp xử lý thương nhân AI}}{44}{figure.caption.23}%
+\contentsline {figure}{\numberline {4.15}{\ignorespaces Sơ đồ tuần tự thương nhân AI}}{45}{figure.caption.24}%
 \addvspace {10\p@ }

@@ -1,157 +1,304 @@
-\chapter{Kế hoạch Quản lý Dự án}
+\chapter{Kế hoạch quản lý dự án}
 \section{Tổng quan}
 \subsection{Phạm vi và Ước lượng}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{7cm}|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{3cm}|}
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{7.8cm}|>{\centering\arraybackslash}p{2.3cm}|>{\centering\arraybackslash}p{2.7cm}|}
 \hline
-\textbf{Epic} & \textbf{Gói công việc} & \textbf{Số task} & \textbf{Story points} \\ \hline
+\rowcolor{HeaderBg}
+\textbf{No.} & \textbf{WBS Item} & \textbf{Complexity} & \textbf{Est. Effort (man-days)} \\ \hline
 \endfirsthead
 \hline
-\textbf{Epic} & \textbf{Gói công việc} & \textbf{Số task} & \textbf{Story points} \\ \hline
+\rowcolor{HeaderBg}
+\textbf{No.} & \textbf{WBS Item} & \textbf{Complexity} & \textbf{Est. Effort (man-days)} \\ \hline
 \endhead
-EPIC-1 & Tài liệu, tích hợp và kiểm thử & 33 & 103 \\ \hline
-EPIC-2 & Backend cốt lõi và DevOps & 9 & 49 \\ \hline
-EPIC-3 & Backend IoT & 5 & 26 \\ \hline
-EPIC-4 & Trò chơi Unity & 11 & 55 \\ \hline
-EPIC-5 & Cổng thông tin Web & 5 & 28 \\ \hline
-EPIC-6 & Dịch vụ AI & 5 & 24 \\ \hline
-\textbf{Tổng} & & \textbf{68} & \textbf{285} \\ \hline
+
+\rowcolor[HTML]{F5F5F5}
+\textbf{1} & \textbf{EP01 (OSD-1). Nền tảng và tài liệu} & & \textbf{39} \\ \hline
+1.1  & Chương I: Giới thiệu dự án & Simple & 1 \\ \hline
+1.2  & Chương II: Kế hoạch quản lý dự án & Simple & 2 \\ \hline
+1.3  & Hoàn thiện SRS, Use Case và khung LaTeX & Medium & 3 \\ \hline
+1.4  & SRS đặc tả Web & Medium & 3 \\ \hline
+1.5  & SRS đặc tả Game & Medium & 3 \\ \hline
+1.6  & SRS NFR, BR và yêu cầu chung & Simple & 2 \\ \hline
+1.7  & SDD kiến trúc hệ thống và ERD & Medium & 3 \\ \hline
+1.8  & SDD xác thực, kho đồ và đổi quà & Simple & 2 \\ \hline
+1.9  & SDD Marketplace và IoT & Simple & 2 \\ \hline
+1.10 & SDD dịch vụ AI & Simple & 2 \\ \hline
+1.11 & SDD Web Portal & Simple & 2 \\ \hline
+1.12 & SDD Game Unity & Simple & 2 \\ \hline
+1.13 & Tổng hợp tài liệu 04\_sdd.tex & Simple & 2 \\ \hline
+1.14 & SDD chi tiết chương V & Simple & 2 \\ \hline
+1.15 & Hướng dẫn sử dụng Admin/Farmer & Simple & 1 \\ \hline
+1.16 & Hướng dẫn sử dụng Người chơi & Simple & 1 \\ \hline
+1.17 & Gói bàn giao sản phẩm & Simple & 1 \\ \hline
+1.18 & Hướng dẫn cài đặt & Simple & 1 \\ \hline
+1.19 & Rà soát, xuất PDF và chuẩn bị bảo vệ & Simple & 2 \\ \hline
+1.20 & Sequence Diagram Auth/Game & Simple & 1 \\ \hline
+1.21 & Sequence Diagram IoT & Simple & 1 \\ \hline
+
+\rowcolor[HTML]{F5F5F5}
+\textbf{2} & \textbf{EP02 (OSD-2). Backend, xác thực và cơ sở dữ liệu} & & \textbf{24} \\ \hline
+2.1 & Dựng Monorepo, Docker Compose và CI & Simple & 2 \\ \hline
+2.2 & Thiết kế Core DB, Swagger, Gateway và Auth & Complex & 5 \\ \hline
+2.3 & API lưu tiến trình game và Inventory & Medium & 3 \\ \hline
+2.4 & Luồng Redemption (Redis lock) và Admin duyệt đơn & Complex & 5 \\ \hline
+2.5 & Marketplace, Trade Offer và lịch sử giao dịch & Complex & 5 \\ \hline
+2.6 & Cấu hình HTTPS/TLS và Audit log & Simple & 2 \\ \hline
+2.7 & Tinh chỉnh và tối ưu kết nối DB/Redis & Simple & 2 \\ \hline
+
+\rowcolor[HTML]{F5F5F5}
+\textbf{3} & \textbf{EP03 (OSD-3). Tích hợp IoT} & & \textbf{17} \\ \hline
+3.1 & Thiết kế TimescaleDB, giao thức IoT và Mock cảm biến & Medium & 3 \\ \hline
+3.2 & Kiểm tra hợp lệ MQTT, lưu TimescaleDB và API xuất dữ liệu & Medium & 3 \\ \hline
+3.3 & Kết nối nền tảng IoT thật và xử lý mất kết nối/dữ liệu cũ & Complex & 5 \\ \hline
+3.4 & Tối ưu truy vấn TimescaleDB và luồng xuất dữ liệu lớn & Medium & 3 \\ \hline
+3.5 & Kiểm thử tải (100+ CCU, MQTT tần suất cao) và rớt mạng & Medium & 3 \\ \hline
+
+\rowcolor[HTML]{F5F5F5}
+\textbf{4} & \textbf{EP04 (OSD-4). Game Unity} & & \textbf{30} \\ \hline
+4.1  & Chốt GDD và dựng Scene nông trại cơ bản & Medium & 3 \\ \hline
+4.2  & Xây dựng API Client và luồng đăng nhập & Simple & 2 \\ \hline
+4.3  & Logic trồng, tưới và thu hoạch & Complex & 5 \\ \hline
+4.4  & Lưu tiến trình và đồng bộ IoT thời gian thực & Medium & 3 \\ \hline
+4.5  & Hệ thống NPC và nhiệm vụ & Medium & 3 \\ \hline
+4.6  & Giao diện Thương nhân AI và đổi quà & Medium & 3 \\ \hline
+4.7  & Hướng dẫn người chơi mới (Onboarding) & Simple & 2 \\ \hline
+4.8  & Build Android APK và đo hiệu năng & Simple & 2 \\ \hline
+4.9  & Sửa lỗi gameplay và NPC & Simple & 2 \\ \hline
+4.10 & Chạy Pilot và phát hành bản v1.0 & Medium & 3 \\ \hline
+4.11 & Hỗ trợ Pilot và chuẩn bị Demo & Simple & 2 \\ \hline
+
+\rowcolor[HTML]{F5F5F5}
+\textbf{5} & \textbf{EP05 (OSD-5). Web Marketplace} & & \textbf{16} \\ \hline
+5.1 & Thiết kế Wireframe và dựng khung React Portal & Simple & 2 \\ \hline
+5.2 & Farmer Dashboard giám sát biểu đồ cảm biến và xuất dữ liệu & Medium & 3 \\ \hline
+5.3 & Giao diện Market Web (sàn, giỏ hàng, đổi quà, giao hàng) & Complex & 5 \\ \hline
+5.4 & Trang Admin quản trị hệ thống & Medium & 3 \\ \hline
+5.5 & Viết Test Case và kiểm thử E2E & Medium & 3 \\ \hline
+
+\rowcolor[HTML]{F5F5F5}
+\textbf{6} & \textbf{EP06 (OSD-6). AI Merchant} & & \textbf{13} \\ \hline
+6.1 & Dựng khung FastAPI, Ollama và Vector DB & Simple & 2 \\ \hline
+6.2 & Pipeline nạp dữ liệu RAG và API gợi ý giống cây & Medium & 3 \\ \hline
+6.3 & Thuật toán định giá động và AI Merchant có fallback & Complex & 5 \\ \hline
+6.4 & Đánh giá độ chính xác RAG/Qwen và độ trễ AI & Medium & 3 \\ \hline
+
+\rowcolor[HTML]{F5F5F5}
+\textbf{7} & \textbf{EP07 (OSD-49). Tích hợp, kiểm thử và phát hành} & & \textbf{15} \\ \hline
+7.1 & Kết nối đợt 1: Web và Unity & Simple & 2 \\ \hline
+7.2 & Kết nối đợt 2: IoT -- Backend -- Web/Game & Medium & 3 \\ \hline
+7.3 & Kết nối đợt 3: AI -- Marketplace -- Đổi quà & Medium & 3 \\ \hline
+7.4 & Nối thông hệ thống End-to-End và siết RBAC & Medium & 3 \\ \hline
+7.5 & Chốt Feature Freeze v0.9-rc & Simple & 1 \\ \hline
+7.6 & Triển khai Staging/Production & Medium & 3 \\ \hline
+
+\rowcolor[HTML]{F5F5F5}
+\textbf{8} & \textbf{EP08 (OSD-76). Hạ tầng và DevOps} & & \textbf{5} \\ \hline
+8.1 & Chuẩn bị VPS, tên miền và secrets & Simple & 1 \\ \hline
+8.2 & Triển khai dịch vụ AI & Simple & 2 \\ \hline
+8.3 & Deploy Production, kiểm thử khói và sao lưu DB & Simple & 2 \\ \hline
+
+\rowcolor[HTML]{FDE9E0}
+\textbf{Tổng} & \textbf{62 Story (258 Story points)} & & \textbf{159} \\ \hline
 \end{longtable}
-\todo{Mẫu yêu cầu man-day: nhóm ước lượng thêm cột này}
+}
 
 \subsection{Mục tiêu Dự án}
-\begin{itemize}
-\item Hoàn thiện và bàn giao trò chơi Android, cổng thông tin web, hệ thống backend, dịch vụ AI và tích hợp IoT trong vòng 10 tuần.
-\item Vận hành thông suốt toàn bộ luồng từ khâu đọc dữ liệu cảm biến đến quy đổi nông sản thực tế trên môi trường triển khai.
-\item Đáp ứng tối thiểu 100 người dùng đồng thời (CCU) khi kiểm thử tải.
-\item Không còn lỗi nghiêm trọng (critical defect) nào chưa được xử lý khi phát hành.
-\end{itemize}
+\begin{noidung}
+ Hoàn thiện và bàn giao trò chơi Android, cổng thông tin web, hệ thống backend, dịch vụ AI và tích hợp IoT trong vòng 10 tuần.
+\end{noidung}
+\begin{noidung}
+    Vận hành thông suốt toàn bộ luồng từ khâu đọc dữ liệu cảm biến đến quy đổi nông sản thực tế trên môi trường triển khai.
+\end{noidung}
+\begin{noidung}
+    Không còn lỗi nghiêm trọng (critical defect) nào chưa được xử lý khi phát hành.
+\end{noidung}
 
 \subsection{Rủi ro Dự án}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{5.5cm}|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{7cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1cm}|>{\raggedright\arraybackslash}p{4.5cm}|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{7cm}|}
 \hline
-\textbf{Rủi ro} & \textbf{Mức độ ảnh hưởng} & \textbf{Giải pháp giảm thiểu} \\ \hline
+\rowcolor{HeaderBg}
+\textbf{STT} & \textbf{Rủi ro} & \textbf{Mức độ ảnh hưởng} & \textbf{Giải pháp giảm thiểu} \\ \hline
 \endfirsthead
 \hline
-\textbf{Rủi ro} & \textbf{Mức độ ảnh hưởng} & \textbf{Giải pháp giảm thiểu} \\ \hline
+\rowcolor{HeaderBg}
+\textbf{STT} & \textbf{Rủi ro} & \textbf{Mức độ ảnh hưởng} & \textbf{Giải pháp giảm thiểu} \\ \hline
 \endhead
-Nền tảng IoT của bên thứ ba bàn giao trễ hoặc không khả dụng & Cao & Định nghĩa sớm hợp đồng giao tiếp MQTT và sử dụng cảm biến giả lập (mock sensors). \\ \hline
-Máy chủ không đủ bộ nhớ để chạy mô hình Qwen & Cao & Đo lường tài nguyên sớm; chuyển sang mô hình nhỏ hơn hoặc máy chủ AI riêng biệt; chuẩn bị phương án dự phòng (fallback). \\ \hline
-Tích hợp hệ thống quá muộn & Cao & Thiết lập ba cột mốc tích hợp xuyên suốt từ sprint 2 đến sprint 4. \\ \hline
-Khối lượng công việc phân bổ không đều (B1 cao nhất) & Trung bình & Đánh giá lại vào mỗi sprint và điều phối lại công việc. \\ \hline
-Thay đổi hợp đồng API gây lỗi phía client & Trung bình & Duy trì \texttt{openapi.yaml} làm hợp đồng duy nhất và sử dụng Mock API. \\ \hline
+1 & Nền tảng IoT của bên thứ ba bàn giao trễ hoặc không khả dụng & Cao & Định nghĩa sớm hợp đồng giao tiếp MQTT và sử dụng cảm biến giả lập (mock sensors). \\ \hline
+2 & Máy chủ không đủ bộ nhớ để chạy mô hình Qwen & Cao & Đo lường tài nguyên sớm; chuyển sang mô hình nhỏ hơn hoặc máy chủ AI riêng biệt; chuẩn bị phương án dự phòng (fallback). \\ \hline
+3 & Tích hợp hệ thống quá muộn & Cao & Thiết lập ba cột mốc tích hợp xuyên suốt từ sprint 2 đến sprint 4. \\ \hline
+4 & Thay đổi hợp đồng API gây lỗi phía client & Trung bình & Duy trì \texttt{openapi.yaml} làm hợp đồng duy nhất và sử dụng Mock API. \\ \hline
 \end{longtable}
 
 \section{Phương pháp Quản lý}
 \subsection{Quy trình thực hiện dự án}
-Nhóm áp dụng mô hình Scrum gồm 5 sprint, mỗi sprint kéo dài 2 tuần: lập kế hoạch (Sprint Planning) vào đầu sprint, họp đồng bộ ngắn định kỳ, nghiệm thu (Sprint Review) và hồi cứu (Retrospective) vào cuối sprint.
+Nhóm áp dụng mô hình Scrum gồm 5 sprint, kéo dài tối đa 2 tuần mỗi sprint (sprint có thể rút ngắn tùy tiến độ), với tổng thời gian thực hiện dự kiến là 66 ngày (khoảng 9,43 tuần, hoàn thành chậm nhất trong 10 tuần từ ngày 14/12/2026 đến ngày 17/02/2027).
 
-\begin{longtable}{|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{3cm}|>{\raggedright\arraybackslash}p{10cm}|}
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{9.2cm}|}
 \hline
-\textbf{Sprint} & \textbf{Tuần} & \textbf{Mục tiêu} \\ \hline
+\rowcolor{HeaderBg}
+\textbf{Sprint} & \textbf{Thời gian} & \textbf{Mục tiêu} \\ \hline
 \endfirsthead
 \hline
-\textbf{Sprint} & \textbf{Tuần} & \textbf{Mục tiêu} \\ \hline
+\rowcolor{HeaderBg}
+\textbf{Sprint} & \textbf{Thời gian} & \textbf{Mục tiêu} \\ \hline
 \endhead
-1 & 1--2 & Thu thập yêu cầu, thiết kế kiến trúc, dựng khung dự án, xác thực người dùng \\ \hline
-2 & 3--4 & Lối chơi cốt lõi, API cho game, dữ liệu cảm biến, tích hợp lần đầu \\ \hline
-3 & 5--6 & Sàn giao dịch, quy đổi nông sản, thương nhân AI, nền tảng IoT, môi trường staging \\ \hline
-4 & 7--8 & Tích hợp toàn trình (end-to-end), trang quản trị, kiểm thử, đóng băng tính năng (feature freeze), triển khai production \\ \hline
-5 & 9--10 & Kiểm thử tải, chạy thử nghiệm (pilot), phát hành chính thức, hoàn thiện tài liệu và bảo vệ đồ án \\ \hline
+Sprint 1 & Tuần 1--2 & Khởi tạo và thiết lập nền tảng: thu thập yêu cầu, hoàn thiện SRS; dựng monorepo, Docker Compose, CI/CD; thiết kế CSDL lõi và TimescaleDB, giao thức IoT; xây dựng xác thực người dùng; dựng cảnh nông trại cơ bản và API Client trên Unity; thiết kế wireframe cổng Web; dựng khung FastAPI, Ollama và Vector DB. \\ \hline
+Sprint 2 & Tuần 3--4 & Phát triển tính năng cốt lõi và dữ liệu cảm biến: lập trình vòng đời cây trồng, API lưu tiến trình và kho đồ; kiểm tra hợp lệ MQTT, lưu TimescaleDB và API xuất dữ liệu; đồng bộ cảm biến IoT vào Unity; dựng biểu đồ Farmer Dashboard; hoàn thiện pipeline nạp dữ liệu RAG, API gợi ý giống cây và các biểu đồ tuần tự (Sequence Diagram). \\ \hline
+Sprint 3 & Tuần 5--6 & Giao dịch, quy đổi và AI Merchant: phát triển luồng quy đổi nông sản (Redis lock), sàn Marketplace và Trade Offer; kết nối nền tảng IoT thật và xử lý mất kết nối/dữ liệu cũ; hoàn thiện giao diện Market Web; xây dựng thuật toán định giá động cho AI Merchant; tích hợp nhiệm vụ NPC Thương nhân AI và hướng dẫn người chơi mới (Onboarding) trên Unity. \\ \hline
+Sprint 4 & Tuần 7--8 & Tích hợp toàn trình và kiểm thử: nối thông End-to-End và siết phân quyền RBAC; tối ưu truy vấn TimescaleDB và luồng xuất dữ liệu lớn; cấu hình HTTPS/TLS, Audit log; hoàn thiện trang quản trị Admin; viết test case, kiểm thử E2E; build bản Android APK thử nghiệm; đánh giá độ chính xác RAG/Qwen và độ trễ AI; đóng băng tính năng (feature freeze \texttt{v0.9-rc}). \\ \hline
+Sprint 5 & Tuần 9--10 & Kiểm thử tải, thử nghiệm và bàn giao: chạy load test, tinh chỉnh connection pool DB/Redis; phát hành bản thử nghiệm pilot (\texttt{cronks-v1.0.apk}) và triển khai Production; sửa lỗi cuối; hoàn thiện báo cáo LaTeX, hướng dẫn cài đặt/triển khai, quay video demo và chuẩn bị slide bảo vệ đồ án. \\ \hline
 \end{longtable}
+}
 
 \subsection{Quản lý Chất lượng}
+\begin{noidung}
+Để đảm bảo mã nguồn, tài liệu kỹ thuật và các phân hệ (Backend cốt lõi, IoT, Web, Unity, AI) vận hành đồng bộ, nhóm áp dụng các biện pháp kiểm soát chất lượng sau:
+\end{noidung}
+
 \begin{itemize}
-\item Đánh giá mã nguồn (code review) thông qua Pull Request trước khi gộp vào nhánh \texttt{main}.
-\item Hệ thống CI tự động biên dịch (build) và chạy kiểm thử trên mỗi Pull Request.
-\item Thực hiện đầy đủ kiểm thử đơn vị (unit), tích hợp (integration), hệ thống (system) và chấp nhận người dùng (acceptance) theo trình bày tại Chương V.
+\item \textbf{Quản lý nhánh và đánh giá mã nguồn (Code Review):} Áp dụng hai nhánh cố định là \texttt{develop} và \texttt{main}. Mọi thay đổi được tách trên nhánh ngắn hạn gắn mã công việc Jira (ví dụ: \texttt{feat/OSD-xx}, \texttt{docs/OSD-xx}) và phải mở Pull Request (PR) hướng vào nhánh \texttt{develop}, được thành viên khác trong nhóm xem xét và phê duyệt trước khi gộp. Nhánh \texttt{main} chỉ nhận PR từ \texttt{develop} tại các mốc phát hành ổn định.
+
+\item \textbf{Tích hợp liên tục (CI) với GitHub Actions:} Mỗi Pull Request kích hoạt tự động quy trình CI để kiểm tra tính hợp lệ của đặc tả API (\texttt{openapi.yaml}), lược đồ cơ sở dữ liệu PostgreSQL/TimescaleDB thống nhất, cũng như biên dịch (build) và chạy kiểm thử tự động nhằm phát hiện lỗi tích hợp sớm.
+
+\item \textbf{Chiến lược kiểm thử đa tầng (chi tiết tại Chương V):}
+    \begin{itemize}
+    \item \emph{Kiểm thử đơn vị và tích hợp (Unit \& Integration):} Xác minh logic nghiệp vụ lõi (xác thực, kho đồ, giao dịch/đổi quà, đối soát sổ cái) và luồng tiếp nhận dữ liệu IoT (MQTT, TimescaleDB).
+    \item \emph{Kiểm thử toàn trình (System/E2E):} Kiểm tra xuyên suốt các luồng chính giữa Web Portal, Unity và Backend (đồng bộ cảm biến, Marketplace, Trade Offer, quy đổi nông sản có khóa Redis).
+    \item \emph{Kiểm thử phi chức năng và AI:} Thực hiện kiểm thử tải, rà soát bảo mật (phân quyền RBAC, HTTPS/TLS, Audit log), đồng thời đánh giá độ chính xác RAG và độ trễ của dịch vụ AI Merchant.
+    \end{itemize}
+
+\item \textbf{Tiêu chí hoàn thành (Definition of Done):} Một hạng mục trên Jira chỉ được chuyển sang trạng thái \emph{Done} khi mã nguồn đã qua review, vượt qua kiểm tra CI, không còn lỗi nghiêm trọng ở luồng chính và các tài liệu liên quan (hợp đồng OpenAPI, SRS/SDD) đã được cập nhật đồng bộ.
 \end{itemize}
 
-\subsection{Kế hoạch Đào tạo}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{8cm}|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{3cm}|}
+\subsection{Sản phẩm Bàn giao}
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{8.2cm}|>{\centering\arraybackslash}p{2.5cm}|>{\centering\arraybackslash}p{3.3cm}|}
 \hline
-\textbf{Chủ đề} & \textbf{Thành viên} & \textbf{Thời gian} \\ \hline
+\rowcolor{HeaderBg}
+\textbf{Sản phẩm bàn giao} & \textbf{Mốc Sprint} & \textbf{Hạn chót} \\ \hline
 \endfirsthead
 \hline
-\textbf{Chủ đề} & \textbf{Thành viên} & \textbf{Thời gian} \\ \hline
+\rowcolor{HeaderBg}
+\textbf{Sản phẩm bàn giao} & \textbf{Mốc Sprint} & \textbf{Hạn chót} \\ \hline
 \endhead
-Unity và đóng gói ứng dụng Android & U1, U2 & Sprint 1 \\ \hline
-MQTT và TimescaleDB & B2 & Sprint 1 \\ \hline
-RAG, Ollama, ChromaDB & A & Sprint 1 \\ \hline
-Docker và GitHub Actions & B1 & Sprint 1 \\ \hline
-React và các thành phần giao diện (UI components) & W & Sprint 1 \\ \hline
+Tài liệu SRS, thiết kế kiến trúc hệ thống, lược đồ CSDL thống nhất (PostgreSQL/TimescaleDB), hợp đồng API (\texttt{openapi.yaml}); khung monorepo, Docker Compose, GitHub Actions CI; wireframe Web Portal; cảnh nông trại cơ bản trên Unity và khung dịch vụ AI (FastAPI/Ollama/Vector DB) & Sprint 1 & Tuần 2 \\ \hline
+Luồng chức năng cốt lõi đã tích hợp (gameplay trồng trọt, API tiến trình và kho đồ); pipeline MQTT--TimescaleDB và API xuất dữ liệu; đồng bộ cảm biến trên Unity; Farmer Dashboard; pipeline RAG và các biểu đồ tuần tự (Sequence Diagram) & Sprint 2 & Tuần 4 \\ \hline
+Bản dựng đủ tính năng cốt lõi (feature-complete): sàn Marketplace, Trade Offer và quy đổi nông sản có khóa Redis; kết nối nền tảng IoT thật kèm xử lý mất kết nối/dữ liệu cũ; AI Merchant định giá động; nhiệm vụ NPC và hướng dẫn người chơi mới (Onboarding) & Sprint 3 & Tuần 6 \\ \hline
+Bản thử nghiệm phát hành đóng băng tính năng (tag \texttt{v0.9-rc}, OSD-40); hệ thống nối thông End-to-End (RBAC, HTTPS/TLS, Audit log); trang Admin; bản Android APK thử nghiệm; bộ kịch bản và kết quả kiểm thử E2E; báo cáo đánh giá độ chính xác RAG/Qwen và độ trễ AI & Sprint 4 & Tuần 8 \\ \hline
+Bản phát hành chính thức \texttt{cronks-v1.0.apk} (OSD-43); hệ thống triển khai Production; kết quả kiểm thử tải (100+ CCU, MQTT tần suất cao, kịch bản rớt mạng -- OSD-41) và tinh chỉnh DB/Redis (OSD-42); mã nguồn hoàn chỉnh, kịch bản khởi tạo CSDL và danh sách lỗi tồn đọng đã xử lý (OSD-44) & Sprint 5 \newline {\small (Giai đoạn phát hành)} & Tuần 9--10 \\ \hline
+Báo cáo tổng kết LaTeX/PDF đã rà soát (OSD-45); hướng dẫn cài đặt và triển khai Docker/TLS (OSD-46); hướng dẫn sử dụng (Người chơi, Farmer/Admin); video demo và slide bảo vệ cho Game Unity và Web Portal (OSD-47, OSD-48) & Sprint 5 \newline {\small (Hoàn thiện \& bảo vệ)} & Tuần 10 \\ \hline
 \end{longtable}
-
-\section{Sản phẩm Bàn giao}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{9cm}|>{\raggedright\arraybackslash}p{3cm}|}
-\hline
-\textbf{Sản phẩm bàn giao} & \textbf{Hạn chót} \\ \hline
-\endfirsthead
-\hline
-\textbf{Sản phẩm bàn giao} & \textbf{Hạn chót} \\ \hline
-\endhead
-Tài liệu SRS, kiến trúc hệ thống, hợp đồng API & Tuần 2 \\ \hline
-Luồng chức năng cốt lõi đã tích hợp & Tuần 4 \\ \hline
-Bản dựng đủ tính năng (feature-complete), môi trường staging & Tuần 6 \\ \hline
-Bản thử nghiệm phát hành v0.9-rc, triển khai môi trường production & Tuần 8 \\ \hline
-Tệp cài đặt \texttt{cronks-v1.0.apk}, mã nguồn, kịch bản cơ sở dữ liệu & Tuần 9 \\ \hline
-Báo cáo cuối kỳ, kịch bản kiểm thử (test cases), danh sách lỗi, hướng dẫn sử dụng, slide bảo vệ & Tuần 10 \\ \hline
-\end{longtable}
+}
 
 \section{Phân công Trách nhiệm}
-Chú thích: \textbf{R} -- Chịu trách nhiệm chính (Responsible), \textbf{S} -- Hỗ trợ (Support).
+Nhóm sử dụng ma trận trách nhiệm theo mô hình \textbf{D--R--S--I} (biến thể của RACI, dùng chữ \textbf{D} thay cho \emph{Accountable} để tránh trùng với mã thành viên \textbf{A}):
+\begin{itemize}
+\item \textbf{D} -- Quyết định / Phê duyệt cuối (\emph{Decide}): chịu trách nhiệm chính về kết quả đầu ra và có quyền chốt/duyệt (mỗi hạng mục chỉ có đúng 1 người giữ vai trò \textbf{D}).
+\item \textbf{R} -- Trực tiếp thực hiện (\emph{Responsible}): triển khai công việc được giao (ký hiệu \textbf{D/R} dùng khi một thành viên vừa thực hiện chính vừa phê duyệt).
+\item \textbf{S} -- Hỗ trợ (\emph{Support}): phối hợp, đóng góp hoặc phản biện cho người thực hiện chính.
+\item \textbf{I} -- Được thông báo (\emph{Informed}): được cập nhật tiến độ, quyết định hoặc kết quả liên quan.
+\end{itemize}
 
-\begin{longtable}{|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|}
+Quy ước thành viên: \textbf{A} -- AI \& Tài liệu (kiêm Scrum Master); \textbf{B1} -- Backend Lead \& DevOps/CI; \textbf{B2} -- Backend IoT; \textbf{U1} -- Unity Lead (Gameplay); \textbf{U2} -- Unity-Net (API, đồng bộ \& APK); \textbf{W} -- Web Portal.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{6.2cm}|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|}
 \hline
+\rowcolor{HeaderBg}
 \textbf{Lĩnh vực / Hạng mục} & \textbf{A} & \textbf{B1} & \textbf{B2} & \textbf{U1} & \textbf{U2} & \textbf{W} \\ \hline
 \endfirsthead
 \hline
+\rowcolor{HeaderBg}
 \textbf{Lĩnh vực / Hạng mục} & \textbf{A} & \textbf{B1} & \textbf{B2} & \textbf{U1} & \textbf{U2} & \textbf{W} \\ \hline
 \endhead
-Yêu cầu và Use Cases & R & & & S & & \\ \hline
-Backend cốt lõi & & R & S & & & \\ \hline
-IoT & & & R & & & \\ \hline
-Sàn giao dịch và quy đổi nông sản & & R & R & & & S \\ \hline
-Trò chơi (Game) & & & & R & R & \\ \hline
-Cổng thông tin Web & & & & & & R \\ \hline
-Dịch vụ AI & R & & & & & \\ \hline
-Triển khai (Deployment) & S & R & & S & & \\ \hline
-Kiểm thử (Testing) & S & S & S & R & & R \\ \hline
-Tài liệu (Documentation) & R & S & S & S & S & S \\ \hline
+Yêu cầu và Use Cases & D/R & S & S & S & I & S \\ \hline
+Kiến trúc hệ thống và CSDL thống nhất & S & D/R & R & I & I & I \\ \hline
+Backend cốt lõi và xác thực & I & D/R & S & I & I & I \\ \hline
+IoT (MQTT và TimescaleDB) & I & S & D/R & I & S & S \\ \hline
+Sàn giao dịch và quy đổi nông sản & I & D/R & R & I & I & S \\ \hline
+Trò chơi (Game Unity) & I & I & I & D/R & R & I \\ \hline
+Cổng thông tin Web (Dashboard \& Market) & I & S & S & I & I & D/R \\ \hline
+Dịch vụ AI (FastAPI, RAG, định giá) & D/R & S & I & I & S & I \\ \hline
+Hạ tầng, CI/CD và Triển khai & S & D/R & S & S & S & S \\ \hline
+Kiểm thử (Unit, E2E, Tải, AI, Pilot) & D/R & R & R & S & R & R \\ \hline
+Tài liệu và báo cáo cuối kỳ & D/R & S & S & S & S & S \\ \hline
 \end{longtable}
-
-\section{Giao tiếp Dự án}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{3cm}|}
-\hline
-\textbf{Hoạt động} & \textbf{Thành phần tham gia} & \textbf{Tần suất} & \textbf{Công cụ} \\ \hline
-\endfirsthead
-\hline
-\textbf{Hoạt động} & \textbf{Thành phần tham gia} & \textbf{Tần suất} & \textbf{Công cụ} \\ \hline
-\endhead
-Họp đồng bộ hằng ngày (Daily sync) & Cả nhóm & Hằng ngày & Nhóm chat \\ \hline
-Lập kế hoạch và nghiệm thu Sprint & Cả nhóm & 2 tuần/lần & Jira, họp trực tuyến \\ \hline
-Họp với giảng viên hướng dẫn & Cả nhóm, giảng viên hướng dẫn & Hằng tuần & Họp trực tiếp / trực tuyến \\ \hline
-\end{longtable}
-\todo{Xác nhận công cụ và lịch họp thật của nhóm}
 
 \section{Quản lý Cấu hình}
 \subsection{Quản lý Tài liệu}
-Tài liệu được soạn thảo bằng LaTeX trong thư mục \texttt{docs} của kho mã nguồn (repository) và quản lý phiên bản bằng Git.
+Toàn bộ tài liệu dự án được soạn thảo và quản lý tập trung theo mô hình \emph{Docs-as-Code} trong kho mã nguồn monorepo \texttt{cronks-platform} trên GitHub:
+
+\begin{itemize}
+\item \textbf{Lưu trữ và cấu trúc thư mục:} Tài liệu báo cáo được viết bằng LaTeX trong thư mục \texttt{docs-latex/}, gồm tệp chính \texttt{baocao.tex}, các chương mô-đun trong \texttt{chapters/} \texttt{00\_front}, \texttt{01\_intro}, \texttt{02\_pmp}, \texttt{03\_srs}, \texttt{04\_sdd}, \texttt{05\_release} và sơ đồ kỹ thuật tại \texttt{images/diagrams/}. Hợp đồng API được quản lý tập trung tại \texttt{contracts/openapi.yaml}; tiến độ công việc, ticket và thiết kế giao diện được tham chiếu đồng bộ với Jira (dự án \texttt{OSD}) và Figma.
+
+\item \textbf{Quản lý phiên bản:} Thay vì sao chép tệp theo hậu tố thủ công, toàn bộ phiên bản tài liệu được kiểm soát bằng Git:
+    \begin{itemize}
+    \item Tách nhánh ngắn hạn gắn mã Jira (ví dụ: \texttt{docs/OSD-xx}, \texttt{feat/OSD-xx}) và mở Pull Request (PR) gộp vào nhánh \texttt{develop}; nhánh \texttt{main} chỉ nhận cập nhật từ \texttt{develop} ở các mốc ổn định.
+    \item Gắn Git tag cho từng cột mốc phát hành (ví dụ: \texttt{v0.2-alpha}, \texttt{v0.9-rc}, \texttt{v1.0}) để có thể truy xuất lại nguyên trạng mã nguồn lẫn tài liệu ở đúng thời điểm bàn giao.
+    \end{itemize}
+
+\item \textbf{Ghi nhận thay đổi:} Các cập nhật lớn được tổng hợp vào bảng \emph{Lịch sử thay đổi (Record of Changes)} ở đầu báo cáo/PMP, còn chi tiết từng chỉnh sửa được lưu vết qua thông điệp commit và mô tả PR liên kết mã \texttt{OSD-xx}. Một hạng mục chỉ được chuyển sang \emph{Done} trên Jira khi mã nguồn và tài liệu LaTeX tương ứng đã được cập nhật đồng bộ.
+
+\item \textbf{Phân quyền truy cập:}
+    \begin{itemize}
+    \item \emph{Chỉnh sửa (Editors):} 6 thành viên trong nhóm (\textbf{A}, \textbf{B1}, \textbf{B2}, \textbf{U1}, \textbf{U2}, \textbf{W}) có quyền tạo nhánh, đẩy thay đổi và tạo/xem xét PR trên kho mã nguồn; thành viên \textbf{A} điều phối tổng hợp báo cáo LaTeX cuối kỳ.
+    \item \emph{Xem và đánh giá (Viewers):} Các bên liên quan (giảng viên hướng dẫn) có quyền xem kho mã nguồn hoặc truy cập bản PDF đã xuất.
+    \end{itemize}
+
+\item \textbf{Sao lưu và dự phòng:} Mã nguồn LaTeX được lưu trữ phân tán thông qua GitHub kết hợp bản sao cục bộ trên máy từng thành viên (biên dịch bằng VS Code và bộ công cụ LaTeX cục bộ).
+\end{itemize}
 
 \subsection{Quản lý Mã nguồn}
-Sử dụng mô hình kho lưu trữ duy nhất (\texttt{cronks-platform}) với tệp \texttt{CODEOWNERS}, phân nhánh tính năng (feature branches), gộp mã vào nhánh \texttt{main} qua Pull Request và gắn thẻ (tag) cho từng phiên bản phát hành.
+Mã nguồn toàn bộ dự án được lưu trữ và quản lý tập trung theo mô hình kho lưu trữ duy nhất (\emph{monorepo}) tại \texttt{cronks-platform} trên GitHub:
+
+\begin{itemize}
+\item \textbf{Chiến lược phân nhánh (Branching Strategy):}
+    \begin{itemize}
+    \item \texttt{main}: Chứa mã nguồn ổn định, sẵn sàng phát hành (\emph{production-ready}); chỉ nhận Pull Request từ \texttt{develop} tại các cột mốc phát hành.
+    \item \texttt{develop}: Nhánh tích hợp và phát triển chính xuyên suốt các sprint.
+    \item Các nhánh ngắn hạn tách từ \texttt{develop} theo mã ticket Jira (\texttt{OSD-xx}):
+        \begin{itemize}
+        \item \texttt{feat/*}: Phát triển tính năng mới (ví dụ: \texttt{feat/OSD-16-game-inventory-api}).
+        \item \texttt{fix/*}: Sửa lỗi trong quá trình phát triển.
+        \item \texttt{docs/*}: Cập nhật tài liệu kỹ thuật và báo cáo LaTeX (ví dụ: \texttt{docs/OSD-7-srs-latex}).
+        \item \texttt{perf/*}, \texttt{test/*}, \texttt{chore/*}: Tối ưu hiệu năng, bổ sung kiểm thử, bảo trì hoặc chuẩn bị phát hành.
+        \end{itemize}
+    \item \texttt{hotfix/*}: Sửa lỗi khẩn cấp trên bản phát hành (tách từ \texttt{main}, sau khi xử lý phải gộp lại vào cả \texttt{main} và \texttt{develop}).
+    \end{itemize}
+
+\item \textbf{Quyền sở hữu mã nguồn và duyệt Pull Request (PR):} Dự án cấu hình tệp \texttt{.github/CODEOWNERS} phân định người phụ trách đánh giá mã nguồn theo từng thư mục hạ tầng, dịch vụ và client (\textbf{A}, \textbf{B1}, \textbf{B2}, \textbf{U1}/\textbf{U2}, \textbf{W}). Không cho phép đẩy mã trực tiếp lên \texttt{main} hoặc \texttt{develop}; mọi PR phải được chủ sở hữu phân hệ liên quan xem xét và phê duyệt (khi chạm tới hợp đồng API \texttt{contracts/openapi.yaml} hoặc lược đồ CSDL cần có cả bên gọi và bên cung cấp xác nhận) đồng thời vượt qua CI trước khi gộp.
+
+\item \textbf{Quy ước thông điệp commit:} Tuân thủ chuẩn \emph{Conventional Commits} gắn kèm mã ticket Jira theo cú pháp \texttt{<type>(<scope>): OSD-xx <mô tả ngắn>} (với các loại \texttt{feat}, \texttt{fix}, \texttt{docs}, \texttt{perf}, \texttt{test}, \texttt{chore}, \texttt{hotfix}; ví dụ: \texttt{feat(be-core): OSD-16 add plot state and inventory apis}).
+
+\item \textbf{Tích hợp liên tục (CI):} Quy trình GitHub Actions (\texttt{.github/workflows/ci.yml}) tự động kích hoạt trên mỗi PR và khi đẩy mã vào \texttt{develop}/\texttt{main} để kiểm tra đặc tả OpenAPI, tính hợp lệ của lược đồ CSDL thống nhất, biên dịch (build) và chạy kiểm thử tự động cho các dịch vụ (API Gateway, core/market, IoT và AI).
+
+\item \textbf{Triển khai (CD) và gắn thẻ phiên bản (Tagging):} Hệ thống được đóng gói bằng Docker Compose, phân tách môi trường \emph{staging} (gắn với nhánh \texttt{develop}) và \emph{production} (gắn với nhánh \texttt{main} hoặc thẻ phát hành \texttt{v*}), triển khai trên máy chủ VPS (kèm cấu hình HTTPS/TLS) hoặc qua Cloudflare Tunnel phục vụ demo và bảo vệ. Tại mỗi cột mốc bàn giao, nhóm gắn Git tag trên nhánh \texttt{main} (ví dụ: \texttt{v0.2-alpha}, \texttt{v0.9-rc}, \texttt{v1.0} đi kèm gói \texttt{cronks-v1.0.apk}) để lưu vết chính xác phiên bản.
+
+\item \textbf{Liên kết theo dõi công việc:} Mọi nhánh tính năng, commit và PR đều tham chiếu mã công việc từ bảng Jira (dự án \texttt{OSD}) nhằm đồng bộ hóa trạng thái theo luồng \texttt{TO DO} $\rightarrow$ \texttt{IN PROGRESS} $\rightarrow$ \texttt{IN REVIEW (PR)} $\rightarrow$ \texttt{DONE}.
+\end{itemize}
 
 \subsection{Công cụ và Hạ tầng}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{11cm}|}
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{10.2cm}|}
 \hline
-\textbf{Lĩnh vực} & \textbf{Công cụ} \\ \hline
+\rowcolor{HeaderBg}
+\textbf{Lĩnh vực} & \textbf{Công cụ / Công nghệ và vai trò} \\ \hline
 \endfirsthead
 \hline
-\textbf{Lĩnh vực} & \textbf{Công cụ} \\ \hline
+\rowcolor{HeaderBg}
+\textbf{Lĩnh vực} & \textbf{Công cụ / Công nghệ và vai trò} \\ \hline
 \endhead
-Trò chơi (Game) & Unity (Android) \\ \hline
-Web & React, Vite, Tailwind, shadcn/ui \\ \hline
-Dữ liệu (Data) & PostgreSQL, TimescaleDB, Redis, Mosquitto \\ \hline
-AI & FastAPI, Ollama (Qwen), ChromaDB \\ \hline
-DevOps & Docker Compose, GitHub Actions, reverse proxy hỗ trợ TLS \\ \hline
-Quản lý & Jira, GitHub, LaTeX \\ \hline
+Backend (Core \& IoT Worker) & Node.js (JavaScript/TypeScript), Express.js (API Gateway, dịch vụ Core/Market và IoT worker), Prisma ORM, OpenAPI/Swagger (\texttt{contracts/openapi.yaml}) \\ \hline
+Trò chơi (Game) & Unity (C\#, đóng gói bản Android APK) \\ \hline
+Web Portal & React, Vite, Tailwind CSS, shadcn/ui \\ \hline
+Dữ liệu \& Giao tiếp thời gian thực & PostgreSQL 15+ tích hợp TimescaleDB (1 CSDL thống nhất cho \texttt{cronks\_core} và \texttt{cronks\_iot}), Redis (cache, khóa phân tán đổi quà, tác vụ nền), Mosquitto (MQTT broker), WebSocket \\ \hline
+Dịch vụ AI & Python FastAPI, Ollama (Qwen 2.5:3B), ChromaDB (Vector DB cho pipeline RAG) \\ \hline
+Kiểm thử & Postman (kiểm thử API) \\ \hline
+DevOps \& Hạ tầng & Docker / Docker Compose, GitHub Actions (CI), VPS Linux, reverse proxy hỗ trợ TLS (Nginx/Caddy) và Cloudflare Tunnel (phục vụ demo) \\ \hline
+Thiết kế \& Sơ đồ & Figma (UI/UX, wireframe), draw.io, PlantUML, Mermaid \\ \hline
+Quản lý \& Tài liệu & Jira (dự án \texttt{OSD}), GitHub (monorepo \texttt{cronks-platform}), LaTeX (VS Code / Overleaf) \\ \hline
 \end{longtable}
+}
