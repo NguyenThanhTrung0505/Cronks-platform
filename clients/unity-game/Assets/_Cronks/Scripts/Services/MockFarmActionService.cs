@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Cronks.Data;
+using UnityEngine;
 
 namespace Cronks.Services
 {
@@ -12,6 +13,11 @@ namespace Cronks.Services
         public bool SimulateNetworkError { get; set; } = false;
         public bool SimulateTimeout { get; set; } = false;
 
+        public DateTime SimulatedUtcNow => _mockUtcNow;
+        public AlertLevel CurrentMockIotAlert { get; private set; } = AlertLevel.None;
+        public DataAvailability CurrentMockIotAvailability { get; private set; } = DataAvailability.Live;
+
+        private DateTime _mockUtcNow = DateTime.UtcNow;
         private int _playerLevel = 3;
         private readonly List<CropCatalogItemDto> _catalog = new List<CropCatalogItemDto>();
         private readonly Dictionary<int, int> _seedInventory = new Dictionary<int, int>();
@@ -19,7 +25,7 @@ namespace Cronks.Services
         private readonly Dictionary<string, VirtualPlotDto> _plotsById = new Dictionary<string, VirtualPlotDto>();
         private readonly Dictionary<string, PhysicalPlotInfoDto> _physicalPlotsById = new Dictionary<string, PhysicalPlotInfoDto>();
         private readonly Dictionary<string, FarmActionResultDto> _idempotencyCache = new Dictionary<string, FarmActionResultDto>();
-        private readonly Random _rng = new Random();
+        private readonly System.Random _rng = new System.Random();
 
         public MockFarmActionService(int slotCount = 24)
         {
@@ -44,7 +50,7 @@ namespace Cronks.Services
 
         private void SeedMockPhysicalPlots()
         {
-            string nowUtc = DateTime.UtcNow.ToString("o");
+            string nowUtc = _mockUtcNow.ToString("o");
             string pPlotId = "11111111-1111-4111-8111-111111111101";
 
             _physicalPlotsById[pPlotId] = new PhysicalPlotInfoDto
@@ -92,6 +98,11 @@ namespace Cronks.Services
         public async Task<List<VirtualPlotDto>> GetPlotsAsync()
         {
             await SimulateDelayAsync();
+            return GetPlotsSnapshotSync();
+        }
+
+        public List<VirtualPlotDto> GetPlotsSnapshotSync()
+        {
             return _plotsById.Values
                 .OrderBy(p => p.slot_index)
                 .Select(ClonePlot)
@@ -179,6 +190,204 @@ namespace Cronks.Services
             return result;
         }
 
+        /// <summary>
+        /// Mock-only: Đổi điều kiện IoT của ô thật để kiểm thử OK / WARN / CRITICAL / STALE / NO_DATA.
+        /// </summary>
+        public void SetMockIotCondition(AlertLevel alertLevel, DataAvailability availability)
+        {
+            CurrentMockIotAlert = alertLevel;
+            CurrentMockIotAvailability = availability;
+
+            foreach (var pPlot in _physicalPlotsById.Values)
+            {
+                foreach (var reading in pPlot.readings)
+                {
+                    reading.availability = availability;
+                    reading.has_value = availability != DataAvailability.NoData;
+                    reading.alert_level = availability == DataAvailability.Live ? alertLevel : AlertLevel.None;
+                    reading.measured_at = availability == DataAvailability.Stale
+                        ? _mockUtcNow.AddMinutes(-15).ToString("o") // Quá ngưỡng stale 600s
+                        : (availability == DataAvailability.NoData ? null : _mockUtcNow.ToString("o"));
+
+                    if (reading.metric == SensorMetric.Temperature && reading.has_value)
+                    {
+                        reading.value = alertLevel switch
+                        {
+                            AlertLevel.Critical => 41.5,
+                            AlertLevel.Warn => 34.0,
+                            _ => 27.5
+                        };
+                    }
+                    else if (reading.metric == SensorMetric.SoilMoisture && reading.has_value)
+                    {
+                        reading.value = alertLevel switch
+                        {
+                            AlertLevel.Critical => 12.0,
+                            AlertLevel.Warn => 24.0,
+                            _ => 48.0
+                        };
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Mock-only: Đưa 1 ô đang growing về sát hạn (còn 1 phút) với Health=1 và quá hạn tưới
+        /// để kiểm chứng trực tiếp GD-03 (Health == 0 đúng lúc đến hạn -> ưu tiên withered).
+        /// </summary>
+        public bool ForceNearHarvestLowHealthForTest(string virtualPlotId)
+        {
+            if (string.IsNullOrEmpty(virtualPlotId) || !_plotsById.TryGetValue(virtualPlotId, out var plot))
+                return false;
+
+            if (plot.status != VirtualPlotStatus.Growing || !plot.crop_id.HasValue)
+                return false;
+
+            var crop = _catalog.FirstOrDefault(c => c.crop_id == plot.crop_id.Value);
+            if (crop == null) return false;
+
+            DateTime planted = _mockUtcNow.AddMinutes(-(crop.growth_minutes + plot.delay_minutes - 1));
+            plot.planted_at = planted.ToString("o");
+            plot.last_watered_at = _mockUtcNow.AddMinutes(-(crop.water_interval_min + 5)).ToString("o");
+            plot.harvest_ready_at = _mockUtcNow.AddMinutes(1).ToString("o");
+            plot.health = 1;
+            plot.water_level = 0;
+            plot.progress_pct = Mathf.Clamp((float)(crop.growth_minutes - 1) / crop.growth_minutes * 100f, 0f, 99f);
+            plot.stage_no = CalculateStageNo(plot.progress_pct);
+            return true;
+        }
+
+        /// <summary>
+        /// Mock-only: Chạy N tick sinh trưởng (mỗi tick = 1 phút mô phỏng theo PROPOSED S5).
+        /// Áp dụng đồng thời GD-02, GD-03, GD-06.
+        /// </summary>
+        public List<VirtualPlotDto> AdvanceTicks(int tickCount = 1)
+        {
+            int steps = Mathf.Max(1, tickCount);
+            for (int t = 0; t < steps; t++)
+            {
+                SimulateOneTick();
+            }
+            return GetPlotsSnapshotSync();
+        }
+
+        private void SimulateOneTick()
+        {
+            _mockUtcNow = _mockUtcNow.AddMinutes(1);
+
+            foreach (var plot in _plotsById.Values)
+            {
+                if ((plot.status != VirtualPlotStatus.Growing && plot.status != VirtualPlotStatus.Harvestable) || !plot.crop_id.HasValue)
+                {
+                    continue;
+                }
+
+                var crop = _catalog.FirstOrDefault(c => c.crop_id == plot.crop_id.Value);
+                if (crop == null) continue;
+
+                DateTime plantedUtc = ParseUtcOrDefault(plot.planted_at, _mockUtcNow);
+                DateTime lastWateredUtc = ParseUtcOrDefault(plot.last_watered_at, plantedUtc);
+
+                // 1. Tính thiếu nước (dry penalty) độc lập với IoT (BR §11.2 & GD-06)
+                double minutesSinceWater = (_mockUtcNow - lastWateredUtc).TotalMinutes;
+                int dryHealthDelta = 0;
+                if (minutesSinceWater > crop.water_interval_min)
+                {
+                    dryHealthDelta = -1; // PROPOSED S5: 1 health/tick
+                    plot.water_level = 0;
+                }
+                else
+                {
+                    float remainRatio = 1f - (float)(minutesSinceWater / Math.Max(1, crop.water_interval_min));
+                    plot.water_level = Mathf.Clamp(Mathf.RoundToInt(remainRatio * 100f), 0, 100);
+                }
+
+                // 2. Tính hiệu ứng IoT (chỉ cho ô đã map + batch khớp giống + dữ liệu Live)
+                int iotHealthDelta = 0;
+                int iotDelayDelta = 0;
+                if (!string.IsNullOrEmpty(plot.physical_plot_id) &&
+                    _physicalPlotsById.TryGetValue(plot.physical_plot_id, out var pPlot) &&
+                    pPlot.active_batch_crop_id.HasValue &&
+                    pPlot.active_batch_crop_id.Value == crop.crop_id)
+                {
+                    var liveReadings = pPlot.readings.Where(r => r.availability == DataAvailability.Live && r.has_value).ToList();
+                    if (liveReadings.Count > 0)
+                    {
+                        // Lấy mức nghiêm trọng nhất trong các chỉ số hợp lệ (BR §15.2)
+                        AlertLevel worst = liveReadings.Max(r => r.alert_level);
+                        if (worst == AlertLevel.Critical)
+                        {
+                            iotHealthDelta = -3; // PROPOSED S5
+                            if (plot.status == VirtualPlotStatus.Growing)
+                            {
+                                // GD-02: Tiến độ không lùi, tổng delay <= growth_minutes
+                                iotDelayDelta = Math.Min(1, Math.Max(0, crop.growth_minutes - plot.delay_minutes));
+                            }
+                        }
+                        else if (worst == AlertLevel.Warn)
+                        {
+                            iotHealthDelta = -1; // PROPOSED S5
+                        }
+                        else
+                        {
+                            iotHealthDelta = +1; // PROPOSED S5: OK hồi +1 health/tick
+                        }
+                    }
+                    // GD-06: Stale / NoData -> không áp dụng thưởng, phạt hay delay do IoT
+                }
+
+                // 3. Gộp thiếu nước + IoT trong cùng tick; ưu tiên withered nếu Health == 0 (GD-03)
+                plot.health = Mathf.Clamp(plot.health + dryHealthDelta + iotHealthDelta, 0, 100);
+                if (plot.health == 0)
+                {
+                    plot.status = VirtualPlotStatus.Withered;
+                    continue;
+                }
+
+                // 4. Cập nhật delay, tiến độ, stage và xét harvestable nếu cây còn sống & đang growing
+                if (plot.status == VirtualPlotStatus.Growing)
+                {
+                    plot.delay_minutes = Mathf.Clamp(plot.delay_minutes + iotDelayDelta, 0, crop.growth_minutes);
+
+                    double elapsedMinutes = Math.Max(0.0, (_mockUtcNow - plantedUtc).TotalMinutes);
+                    double effectiveMinutes = Math.Max(0.0, elapsedMinutes - plot.delay_minutes);
+                    float computedProgress = Mathf.Clamp((float)(effectiveMinutes / crop.growth_minutes * 100.0), 0f, 100f);
+
+                    // GD-02: Bảo đảm tiến độ không bao giờ lùi
+                    plot.progress_pct = Mathf.Max(plot.progress_pct, computedProgress);
+                    plot.stage_no = CalculateStageNo(plot.progress_pct);
+
+                    DateTime readyAt = plantedUtc.AddMinutes(crop.growth_minutes + plot.delay_minutes);
+                    plot.harvest_ready_at = readyAt.ToString("o");
+
+                    if (_mockUtcNow >= readyAt)
+                    {
+                        plot.progress_pct = 100f;
+                        plot.stage_no = 4;
+                        plot.status = VirtualPlotStatus.Harvestable;
+                    }
+                }
+            }
+        }
+
+        private static int CalculateStageNo(float progressPct)
+        {
+            if (progressPct >= 100f) return 4;
+            if (progressPct >= 60f) return 3;
+            if (progressPct >= 25f) return 2;
+            return 1;
+        }
+
+        private static DateTime ParseUtcOrDefault(string iso, DateTime fallback)
+        {
+            if (!string.IsNullOrEmpty(iso) &&
+                DateTime.TryParse(iso, null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime parsed))
+            {
+                return parsed.ToUniversalTime();
+            }
+            return fallback;
+        }
+
         private FarmActionResultDto HandlePlant(VirtualPlotDto plot, int? cropId)
         {
             if (plot.status != VirtualPlotStatus.Empty)
@@ -207,7 +416,6 @@ namespace Cronks.Services
                 return Fail(CronksErrorCodes.NotEnoughItem, "Không đủ hạt giống trong kho.");
             }
 
-            // Nếu ô đang liên kết IoT -> kiểm tra khớp giống với batch thật đang growing
             if (!string.IsNullOrEmpty(plot.physical_plot_id) &&
                 _physicalPlotsById.TryGetValue(plot.physical_plot_id, out var pPlot))
             {
@@ -217,7 +425,7 @@ namespace Cronks.Services
                 }
             }
 
-            DateTime now = DateTime.UtcNow;
+            DateTime now = _mockUtcNow;
             _seedInventory[crop.crop_id] = seedCount - 1;
 
             plot.status = VirtualPlotStatus.Growing;
@@ -249,7 +457,7 @@ namespace Cronks.Services
             }
 
             plot.water_level = 100;
-            plot.last_watered_at = DateTime.UtcNow.ToString("o");
+            plot.last_watered_at = _mockUtcNow.ToString("o");
 
             return new FarmActionResultDto
             {

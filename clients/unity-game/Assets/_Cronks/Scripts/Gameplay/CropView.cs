@@ -39,10 +39,36 @@ namespace Cronks.Gameplay
                 visualRenderer.sprite = sprite;
             }
 
-            // Phân biệt màu tạm thời cho trạng thái withered khi chưa có đủ sprite riêng
-            visualRenderer.color = status == VirtualPlotStatus.Withered
-                ? new Color(0.55f, 0.45f, 0.35f, 1f)
-                : Color.white;
+            // Phân biệt trực quan các giai đoạn khi dùng 1 sprite mẫu (sẽ thay bộ sprite riêng sau)
+            Transform visualTf = visualRenderer.transform;
+
+            if (status == VirtualPlotStatus.Withered)
+            {
+                visualTf.localScale = Vector3.one * 0.85f;
+                visualTf.localRotation = Quaternion.Euler(0f, 0f, 12f); // Dáng rũ nhẹ (GDD §22)
+                visualRenderer.color = new Color(0.52f, 0.42f, 0.32f, 1f);
+                return;
+            }
+
+            visualTf.localRotation = Quaternion.identity;
+
+            if (status == VirtualPlotStatus.Harvestable)
+            {
+                visualTf.localScale = Vector3.one;
+                visualRenderer.color = new Color(1f, 0.98f, 0.72f, 1f); // Sáng vàng nhẹ báo sẵn sàng thu hoạch
+                return;
+            }
+
+            // Trạng thái Growing: phóng to dần theo stage_no (1..4)
+            float scale = stageNo switch
+            {
+                <= 1 => 0.45f,
+                2 => 0.65f,
+                3 => 0.85f,
+                _ => 1.0f
+            };
+            visualTf.localScale = Vector3.one * scale;
+            visualRenderer.color = Color.white;
         }
     }
 }

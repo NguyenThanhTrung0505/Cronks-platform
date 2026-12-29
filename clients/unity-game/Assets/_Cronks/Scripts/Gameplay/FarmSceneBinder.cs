@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Cronks.Data;
@@ -15,6 +16,10 @@ namespace Cronks.Gameplay
         [SerializeField] private Transform farmPlotsContainer;
 
         public IFarmActionService FarmService { get; private set; }
+        public IReadOnlyList<PlotView> PlotViews => _plotViews;
+        public bool IsBound { get; private set; }
+        public event Action OnBound;
+
         private readonly List<PlotView> _plotViews = new List<PlotView>();
 
         private async void Start()
@@ -24,7 +29,6 @@ namespace Cronks.Gameplay
                 farmPlotsContainer = transform;
             }
 
-            // Lấy toàn bộ PlotView và sắp xếp cố định từ trên xuống dưới, trái sang phải
             _plotViews.Clear();
             _plotViews.AddRange(
                 farmPlotsContainer
@@ -40,15 +44,29 @@ namespace Cronks.Gameplay
 
             FarmService = new MockFarmActionService(_plotViews.Count);
             List<VirtualPlotDto> plots = await FarmService.GetPlotsAsync();
+            ApplyPlotsToViews(plots);
 
+            IsBound = true;
+            Debug.Log($"[OSD-15] Bound {_plotViews.Count} plots. " +
+                      $"Slot 0 ID={(_plotViews.Count > 0 ? _plotViews[0].VirtualPlotId : "N/A")}, " +
+                      $"Slot 23 ID={(_plotViews.Count > 23 ? _plotViews[23].VirtualPlotId : "N/A")}");
+
+            OnBound?.Invoke();
+        }
+
+        public void ApplyPlotsToViews(List<VirtualPlotDto> plots)
+        {
+            if (plots == null) return;
             for (int i = 0; i < _plotViews.Count && i < plots.Count; i++)
             {
                 _plotViews[i].BindData(plots[i]);
             }
+        }
 
-            Debug.Log($"[OSD-15 Day 2] Bound {_plotViews.Count} plots. " +
-                      $"Slot 0 ID={(_plotViews.Count > 0 ? _plotViews[0].VirtualPlotId : "N/A")}, " +
-                      $"Slot 23 ID={(_plotViews.Count > 23 ? _plotViews[23].VirtualPlotId : "N/A")}");
+        public PlotView FindViewByPlotId(string virtualPlotId)
+        {
+            if (string.IsNullOrEmpty(virtualPlotId)) return null;
+            return _plotViews.FirstOrDefault(v => v.VirtualPlotId == virtualPlotId);
         }
     }
 }
