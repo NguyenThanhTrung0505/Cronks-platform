@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4122554547671720432}
+  - component: {fileID: 4709664427795769507}
   m_Layer: 0
   m_Name: FarmPlot
   m_TagString: Untagged
@@ -32,6 +33,21 @@ Transform:
   - {fileID: 6497071179809126916}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4709664427795769507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2788320423819472060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a24bc60f66b2b514a9566797961d1f33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cronks.Runtime::Cronks.Gameplay.PlotView
+  slotIndex: -1
+  soilRenderer: {fileID: 7385440172046796727}
+  cropView: {fileID: 0}
 --- !u!1 &7202864219238918678
 GameObject:
   m_ObjectHideFlags: 0
