@@ -1,0 +1,10 @@
+﻿# Reverse proxy mẫu cho VPS production (Let's Encrypt tự động cấp/gia hạn TLS)
+# Thay CRONKS_DOMAIN trong .env bằng domain thật khi team thuê VPS.
+
+api.{$CRONKS_DOMAIN} {
+    reverse_proxy api-gateway:8080
+}
+
+{$CRONKS_DOMAIN} {
+    reverse_proxy web:80
+}

@@ -30,3 +30,8 @@ docs-latex/baocao.pdf
 docs-latex/tiendo.pdf
 *.fdb_latexmk
 *.fls
+
+# Environment variants (keep .env.example tracked)
+.env.*
+!.env.example
+
