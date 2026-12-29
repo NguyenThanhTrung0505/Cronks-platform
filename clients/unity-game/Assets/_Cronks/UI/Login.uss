@@ -1,0 +1,117 @@
+.screen {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-color: rgb(94, 140, 62);
+}
+
+.card {
+    width: 100%;
+    max-width: 640px;
+    padding: 40px;
+    border-radius: 16px;
+    background-color: rgb(255, 248, 231);
+}
+
+.title {
+    font-size: 64px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(74, 50, 30);
+}
+
+.subtitle {
+    margin-bottom: 24px;
+    font-size: 26px;
+    -unity-text-align: middle-center;
+    color: rgb(110, 84, 60);
+}
+
+.field-label {
+    margin-top: 8px;
+    font-size: 24px;
+    color: rgb(74, 50, 30);
+}
+
+.field {
+    height: 72px;
+    margin: 4px 0 8px 0;
+    font-size: 28px;
+}
+
+.field > .unity-base-text-field__input {
+    padding: 0 16px;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgb(150, 122, 92);
+    background-color: rgb(255, 255, 255);
+    color: rgb(40, 28, 18);
+    --unity-cursor-color: rgb(40, 28, 18);
+}
+
+.field:focus > .unity-base-text-field__input {
+    border-color: rgb(62, 107, 36);
+}
+
+.remember {
+    min-height: 56px;
+    margin: 4px 0;
+    font-size: 24px;
+    color: rgb(74, 50, 30);
+}
+
+.remember .unity-toggle__text {
+    margin-left: 12px;
+    color: rgb(74, 50, 30);
+}
+
+.button {
+    height: 76px;
+    margin: 12px 0 0 0;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgb(62, 107, 36);
+    background-color: rgb(255, 248, 231);
+    color: rgb(62, 107, 36);
+    font-size: 28px;
+    -unity-font-style: bold;
+}
+
+.button--primary {
+    background-color: rgb(62, 107, 36);
+    color: rgb(255, 255, 255);
+}
+
+.button:hover {
+    border-color: rgb(40, 28, 18);
+}
+
+.button:focus {
+    border-color: rgb(40, 28, 18);
+}
+
+.welcome {
+    margin: 16px 0;
+    font-size: 30px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(74, 50, 30);
+}
+
+.message {
+    min-height: 64px;
+    margin-top: 16px;
+    font-size: 24px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(74, 50, 30);
+}
+
+.message--error {
+    color: rgb(170, 36, 28);
+}
+
+.hidden {
+    display: none;
+}
