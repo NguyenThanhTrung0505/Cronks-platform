@@ -9,7 +9,7 @@ namespace Cronks.Gameplay
 {
     /// <summary>
     /// Điều phối hành động nông trại (plant/water/harvest/clear), khóa gửi lặp khi request đang chờ
-    /// và đồng bộ kết quả từ IFarmActionService xuống các PlotView.
+    /// và đồng bộ kết quả từ IFarmActionService xuống các PlotView & Canvas UI.
     /// </summary>
     public class FarmGameplayController : MonoBehaviour
     {
@@ -17,11 +17,35 @@ namespace Cronks.Gameplay
         [SerializeField] private FarmSceneBinder sceneBinder;
         [SerializeField] private PlotInputController inputController;
 
-        [Header("Day 3 Test Harness (Tắt khi có Canvas UI ở Ngày 4)")]
-        [SerializeField] private bool showDay3DebugHud = true;
+        [Header("Dev Debug Harness (Mặc định tắt khi có Canvas UI)")]
+        [SerializeField] private bool showDay3DebugHud = false;
+
+        public event Action OnStateChanged;
+
+        public FarmSceneBinder SceneBinder => sceneBinder;
+        public PlotInputController InputController => inputController;
+        public PlotView SelectedPlot => inputController != null ? inputController.SelectedPlot : null;
 
         public bool IsRequestPending { get; private set; }
-        public string LastStatusMessage { get; private set; } = "Chạm một ô đất để bắt đầu.";
+        public bool LastActionFailed { get; private set; }
+        public string LastErrorCode { get; private set; }
+        public string LastStatusMessage { get; private set; } = "Chạm một ô đất để xem chi tiết và canh tác.";
+
+        public int PlayerLevel { get; private set; } = 1;
+        public int CarrotSeeds => _carrotSeeds;
+        public int TomatoSeeds => _tomatoSeeds;
+        public int CarrotProduce => _carrotProduce;
+        public int TomatoProduce => _tomatoProduce;
+
+        public bool ShowDay3DebugHud
+        {
+            get => showDay3DebugHud;
+            set
+            {
+                showDay3DebugHud = value;
+                NotifyStateChanged();
+            }
+        }
 
         private int _carrotSeeds;
         private int _tomatoSeeds;
@@ -53,27 +77,54 @@ namespace Cronks.Gameplay
         {
             await RefreshInventorySummaryAsync();
             RefreshIotIndicators();
+            NotifyStateChanged();
         }
 
         private void HandlePlotSelected(PlotView plot)
         {
-            if (plot == null || plot.CurrentData == null) return;
+            if (plot == null || plot.CurrentData == null)
+            {
+                NotifyStateChanged();
+                return;
+            }
+
             var d = plot.CurrentData;
-            string mode = string.IsNullOrEmpty(d.physical_plot_id) ? "Thường" : "IoT-Linked";
-            LastStatusMessage = $"Đang chọn Slot #{plot.SlotIndex} ({mode}) — {d.status.ToApiString()}";
+            string mode = string.IsNullOrEmpty(d.physical_plot_id) ? "Chế độ Thường" : "IoT-Linked";
+            LastActionFailed = false;
+            LastErrorCode = null;
+            LastStatusMessage = $"Đang chọn Ô #{plot.SlotIndex + 1} ({mode}) — {CronksErrorMapper.ToVietnameseStatus(d.status)}";
+            NotifyStateChanged();
+        }
+
+        public async Task<PhysicalPlotInfoDto> GetSelectedPlotPhysicalInfoAsync()
+        {
+            if (sceneBinder == null || !sceneBinder.IsBound || sceneBinder.FarmService == null) return null;
+            PlotView selected = SelectedPlot;
+            if (selected == null || selected.CurrentData == null) return null;
+
+            string physicalPlotId = selected.CurrentData.physical_plot_id;
+            if (string.IsNullOrEmpty(physicalPlotId)) return null;
+
+            // DEC-20261216-04: Truy vấn latest IoT bằng physical_plot_id
+            return await sceneBinder.FarmService.GetPhysicalPlotLatestAsync(physicalPlotId);
         }
 
         public async Task ExecuteSelectedPlotActionAsync(FarmActionType actionType, int? cropId = null)
         {
             if (IsRequestPending)
             {
-                LastStatusMessage = "Đang xử lý yêu cầu trước, vui lòng chờ...";
+                LastActionFailed = false;
+                LastStatusMessage = "Đang đồng bộ yêu cầu trước, vui lòng chờ...";
+                NotifyStateChanged();
                 return;
             }
 
             if (sceneBinder == null || !sceneBinder.IsBound || inputController == null || inputController.SelectedPlot == null)
             {
+                LastActionFailed = true;
+                LastErrorCode = CronksErrorCodes.ValidationError;
                 LastStatusMessage = "Hãy chạm chọn một ô đất trước.";
+                NotifyStateChanged();
                 return;
             }
 
@@ -96,7 +147,9 @@ namespace Cronks.Gameplay
             if (IsRequestPending) return;
             if (_lastRequest == null || string.IsNullOrEmpty(_lastIdempotencyKey))
             {
+                LastActionFailed = false;
                 LastStatusMessage = "Chưa có hành động nào trước đó để test replay.";
+                NotifyStateChanged();
                 return;
             }
 
@@ -106,7 +159,10 @@ namespace Cronks.Gameplay
         private async Task SendActionInternalAsync(FarmActionRequestDto req, string idempotencyKey)
         {
             IsRequestPending = true;
-            LastStatusMessage = $"Đang gửi {req.action_type.ToApiString()}...";
+            LastActionFailed = false;
+            LastErrorCode = null;
+            LastStatusMessage = $"Đang đồng bộ ({req.action_type.ToApiString()})...";
+            NotifyStateChanged();
 
             try
             {
@@ -114,7 +170,10 @@ namespace Cronks.Gameplay
 
                 if (!result.success)
                 {
-                    LastStatusMessage = $"[LỖI {result.error_code}] {result.error_message}";
+                    LastActionFailed = true;
+                    LastErrorCode = result.error_code;
+                    string viMessage = CronksErrorMapper.ToVietnameseError(result.error_code);
+                    LastStatusMessage = $"[{result.error_code}] {viMessage}";
                     Debug.LogWarning($"[OSD-15] Action {req.action_type} failed: {result.error_code} - {result.error_message}");
                     return;
                 }
@@ -131,20 +190,24 @@ namespace Cronks.Gameplay
                 await RefreshInventorySummaryAsync();
                 RefreshIotIndicators();
 
-                string replayTag = result.is_replayed ? " [REPLAYED - cùng Idempotency-Key]" : string.Empty;
+                string replayTag = result.is_replayed ? " [REPLAYED — cùng Idempotency-Key]" : string.Empty;
                 string yieldTag = result.yield_quantity > 0 ? $" (+{result.yield_quantity} nông sản)" : string.Empty;
-                LastStatusMessage = $"OK: {req.action_type.ToApiString()}{yieldTag}{replayTag}";
+                LastActionFailed = false;
+                LastErrorCode = null;
+                LastStatusMessage = $"Thành công: {req.action_type.ToApiString()}{yieldTag}{replayTag}";
                 Debug.Log($"[OSD-15] {LastStatusMessage} | Plot={req.virtual_plot_id}");
             }
             finally
             {
                 IsRequestPending = false;
+                NotifyStateChanged();
             }
         }
 
         private async Task RefreshInventorySummaryAsync()
         {
             if (sceneBinder == null || sceneBinder.FarmService == null) return;
+            PlayerLevel = await sceneBinder.FarmService.GetPlayerLevelAsync();
             _carrotSeeds = await sceneBinder.FarmService.GetSeedCountAsync(1);
             _tomatoSeeds = await sceneBinder.FarmService.GetSeedCountAsync(2);
             _carrotProduce = await sceneBinder.FarmService.GetProduceCountAsync(1);
@@ -167,7 +230,10 @@ namespace Cronks.Gameplay
             List<VirtualPlotDto> updated = mock.AdvanceTicks(ticks);
             sceneBinder.ApplyPlotsToViews(updated);
             RefreshIotIndicators();
+            LastActionFailed = false;
+            LastErrorCode = null;
             LastStatusMessage = $"Đã chạy +{ticks} tick (mô phỏng {ticks} phút).";
+            NotifyStateChanged();
         }
 
         private void SetMockIot(AlertLevel alert, DataAvailability availability, string label)
@@ -175,7 +241,15 @@ namespace Cronks.Gameplay
             if (sceneBinder == null || !(sceneBinder.FarmService is MockFarmActionService mock)) return;
             mock.SetMockIotCondition(alert, availability);
             RefreshIotIndicators();
+            LastActionFailed = false;
+            LastErrorCode = null;
             LastStatusMessage = $"IoT vườn thật -> {label}";
+            NotifyStateChanged();
+        }
+
+        private void NotifyStateChanged()
+        {
+            OnStateChanged?.Invoke();
         }
 
         private void OnGUI()
@@ -183,42 +257,12 @@ namespace Cronks.Gameplay
             if (!showDay3DebugHud || sceneBinder == null || !sceneBinder.IsBound) return;
 
             const float width = 330f;
-            float x = Screen.width - width - 16f;
-            GUILayout.BeginArea(new Rect(x, 16f, width, Screen.height - 32f), "OSD-15 Day 3 — Lifecycle Tester", GUI.skin.window);
+            const float height = 390f;
+            float y = Mathf.Max(90f, Screen.height - height - 16f);
+            GUILayout.BeginArea(new Rect(16f, y, width, height), "Dev Tools — Tick & IoT Simulator", GUI.skin.window);
 
             PlotView selected = inputController != null ? inputController.SelectedPlot : null;
             VirtualPlotDto d = selected != null ? selected.CurrentData : null;
-
-            GUILayout.Label($"Kho hạt: Cà rốt={_carrotSeeds} | Cà chua={_tomatoSeeds}");
-            GUILayout.Label($"Nông sản: Cà rốt={_carrotProduce} | Cà chua={_tomatoProduce}");
-            GUILayout.Space(6);
-
-            if (d == null)
-            {
-                GUILayout.Label("Chưa chọn ô nào. Click vào 1 ô đất bên trái.");
-            }
-            else
-            {
-                bool isLinked = !string.IsNullOrEmpty(d.physical_plot_id);
-                GUILayout.Label($"Slot #{selected.SlotIndex} | Chế độ: {(isLinked ? "IoT-Linked" : "Thường")}");
-                GUILayout.Label($"Status: {d.status.ToApiString()} | Cây: {(string.IsNullOrEmpty(d.crop_name) ? "-" : d.crop_name)}");
-                GUILayout.Label($"Stage: {d.stage_no} | Progress: {d.progress_pct:0.0}% | Delay: {d.delay_minutes}m");
-                GUILayout.Label($"Health: {d.health}/100 | Water ảo: {d.water_level}/100");
-            }
-
-            GUILayout.Space(8);
-            GUI.enabled = !IsRequestPending && d != null;
-
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Plant Cà rốt (Lv1)")) _ = ExecuteSelectedPlotActionAsync(FarmActionType.Plant, 1);
-            if (GUILayout.Button("Plant Cà chua (Lv2)")) _ = ExecuteSelectedPlotActionAsync(FarmActionType.Plant, 2);
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Water (Tưới)")) _ = ExecuteSelectedPlotActionAsync(FarmActionType.Water);
-            if (GUILayout.Button("Harvest (Thu)")) _ = ExecuteSelectedPlotActionAsync(FarmActionType.Harvest);
-            if (GUILayout.Button("Clear (Dọn)")) _ = ExecuteSelectedPlotActionAsync(FarmActionType.Clear);
-            GUILayout.EndHorizontal();
 
             GUI.enabled = !IsRequestPending;
             if (GUILayout.Button("Replay Last Key (Test Idempotency)"))
@@ -226,7 +270,7 @@ namespace Cronks.Gameplay
                 _ = ReplayLastActionSameKeyAsync();
             }
 
-            GUILayout.Space(10);
+            GUILayout.Space(6);
             GUILayout.Label("--- Mô phỏng Tick & IoT (Mock) ---");
             if (sceneBinder.FarmService is MockFarmActionService mock)
             {
@@ -255,13 +299,15 @@ namespace Cronks.Gameplay
                     if (mock.ForceNearHarvestLowHealthForTest(d.virtual_plot_id))
                     {
                         sceneBinder.ApplyPlotsToViews(mock.GetPlotsSnapshotSync());
+                        LastActionFailed = false;
                         LastStatusMessage = "Đã set Health=1 & còn 1m chín. Bấm '+1 Tick' để kiểm chứng GD-03!";
+                        NotifyStateChanged();
                     }
                 }
             }
 
             GUI.enabled = true;
-            GUILayout.Space(8);
+            GUILayout.Space(6);
             GUILayout.Label($"Log: {LastStatusMessage}");
             GUILayout.EndArea();
         }
