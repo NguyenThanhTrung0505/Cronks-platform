@@ -85,6 +85,32 @@ select and run them manually.
 - Registration, OTP, password reset and Google login
   are not included.
 
+## OSD-15 - Crop Lifecycle, IoT Detail Panel & AI Merchant NPC
+
+Implemented features (using `MockFarmActionService` behind `IFarmActionService` so `OSD-18`/`OSD-71` can swap in the real Backend API without changing UI or scene scripts):
+
+- **Direct-touch plot selection (`GD-01`):** `PlotInputController` detects taps/clicks via the New Input System (`Physics2D.OverlapPoint`) with UI raycast blocking so clicking panels never clicks through to plots underneath.
+- **Crop lifecycle & authoritative contract rules (`GD-02`, `GD-03`, `GD-04`, `GD-06`, `GD-07`):**
+  - Supports all 4 `vplot_status` states (`empty`, `growing`, `harvestable`, `withered`) and `farm_action_type` actions (`plant`, `water`, `harvest`, `clear`).
+  - `plant` checks seed stock, unlock level, and active physical batch crop match (`BATCH_CROP_MISMATCH`), initializes `Water = 100`.
+  - `water` is allowed on both `growing` and `harvestable` plots without losing harvest eligibility.
+  - `CRITICAL` IoT alerts apply delay without regressing `progress_pct` (`delay_minutes <= growth_minutes`); `Health == 0` prioritizes `withered` over `harvestable`.
+  - `STALE` and `NO_DATA` pause IoT bonuses/penalties while keeping virtual `dry_penalty` independent.
+  - Both `harvest` and `clear` return the plot to `empty` while preserving `physical_plot_id` (`IoT-Linked`).
+  - Every write action generates a fresh UUID `Idempotency-Key`; replaying the same key returns the cached result without double-consuming seeds or double-granting produce.
+- **Farm HUD, Plot Detail Panel & Error Mapper (Contract §6 & §9):**
+  - `FarmHudUI` displays player name/level, seed & produce counts, sync status, `Dev Tools` toggle, and Vietnamese error/status toast banners mapped strictly by `error.code` (`CronksErrorMapper`).
+  - `PlotDetailPanelUI` separates **Virtual Crop State** (`vplot_status`, `progress_pct`, `stage_no`, `delay_minutes`, `Health`, `Water`) from **Real-World IoT Sensor Data** (4 required fields: `value`, `unit`, UTC `measured_at`, `availability` = `live`/`stale`/`no_data`, without fabricating `0` on `no_data`).
+- **AI Merchant NPC placeholder (Contract §10):**
+  - `NpcMerchantInteractable` + `MerchantDialogPanelUI` with 16-bit pixel-art character sprite (`32x64`) and portrait (`128x128`), providing mock `crop_recommendation` and `farming_tip` tabs labeled `MOCK · Chờ OSD-20`.
+
+### Test OSD-15 in Play Mode
+
+1. Open `Assets/_Cronks/Scenes/FarmScene.unity` and set Game View to `1920x1080` Landscape.
+2. Enter Play Mode and click **`Dev Tools`** on the top-right HUD to open the Tick & IoT Simulator.
+3. Click **`Slot #0`** (`IoT-Linked`, Carrot Batch #01) or **`Slot #2`** (Normal mode) to test `plant`, `water`, `harvest`, `clear`, `IoT OK / WARN / CRIT / STALE / NO_DATA`, `+1 / +10 / +30 Ticks`, and **`Replay Last Key`** (idempotency).
+4. Click the **AI Merchant NPC** above the dirt path to open the recommendation/tip dialog.
+
 ## Getting Started
 
 1. Open Unity Hub.

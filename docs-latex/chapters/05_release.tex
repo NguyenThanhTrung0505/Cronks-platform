@@ -66,3 +66,22 @@
 \item Phê duyệt hoặc từ chối đơn quy đổi và kiểm tra nhật ký hệ thống (audit logs).
 \end{enumerate}
 \todo{Thêm ảnh chụp từ bản deploy}
+\section{Kết quả Kiểm thử Vòng đời Cây trồng Unity (OSD-15)}
+Toàn bộ các ca kiểm thử biên cho phân hệ canh tác Unity (nhánh \texttt{feat/OSD-15-crop-lifecycle}) được thực thi trực tiếp trên Unity 6.3 LTS (\texttt{6000.3.31f1}), độ phân giải \texttt{1920x1080} Landscape với \texttt{MockFarmActionService}. Console ghi nhận \texttt{0 error / 0 warning} xuyên suốt các kịch bản.
+
+\begin{longtable}{|>{\centering\arraybackslash}p{1.4cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{7.2cm}|>{\centering\arraybackslash}p{1.8cm}|}
+\hline
+\textbf{Mã} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả thực tế quan sát} & \textbf{Trạng thái} \\ \hline
+\endfirsthead
+\hline
+\textbf{Mã} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả thực tế quan sát} & \textbf{Trạng thái} \\ \hline
+\endhead
+TC01 & Sai giống batch IoT (\texttt{BATCH\_CROP\_MISMATCH}) & Gieo Cà chua trên Slot \#0 (luống thật Cà rốt \#01): hiển thị toast đỏ map theo \texttt{error.code}, giữ nguyên ô trống và số hạt & PASS \\ \hline
+TC02 & Gieo đúng giống và khởi tạo nước (GD-07) & Gieo Cà rốt trên Slot \#0: chuyển \texttt{growing}, trừ đúng 1 hạt, \texttt{Water = 100/100}, không xuyên chạm UI & PASS \\ \hline
+TC03 & IoT \texttt{STALE} và \texttt{dry\_penalty} độc lập (GD-06) & Khung IoT hiển thị \texttt{STALE} kèm thời điểm đo UTC; tạm dừng thưởng/phạt IoT, vẫn xét thiếu nước độc lập & PASS \\ \hline
+TC04 & IoT \texttt{CRITICAL} không lùi tiến độ (GD-02) & Cảnh báo đỏ \texttt{CRITICAL}, cộng \texttt{delay\_minutes} nhưng \texttt{progress\_pct} không giảm & PASS \\ \hline
+TC05 & Tưới khi cây đã chín (GD-07) & Tưới trên ô \texttt{harvestable}: \texttt{Water} về \texttt{100/100}, vẫn giữ trạng thái \texttt{harvestable} và quyền thu hoạch & PASS \\ \hline
+TC06 & Ưu tiên \texttt{withered} khi \texttt{Health = 0} (GD-03) & Khi \texttt{Health = 0} lúc đến hạn, ô chuyển \texttt{withered}, khóa nút Thu hoạch và chỉ cho phép Dọn cây héo & PASS \\ \hline
+TC07 & Giữ liên kết IoT sau thu hoạch và dọn cây (GD-04) & Sau \texttt{harvest} và \texttt{clear} trên ô \texttt{IoT-Linked} (Slot \#1), ô về \texttt{empty} và vẫn giữ nguyên \texttt{physical\_plot\_id} & PASS \\ \hline
+TC08 & Chống lặp với \texttt{Idempotency-Key} (Contract §5.1) & Dùng \texttt{Replay Last Key}: trả về kết quả cũ gắn nhãn \texttt{[REPLAYED]}, không trừ hạt hay cộng sản lượng lần hai & PASS \\ \hline
+\end{longtable}
