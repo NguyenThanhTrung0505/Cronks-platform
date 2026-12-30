@@ -261,3 +261,57 @@ FallbackHandler & respond() & Phản hồi dự phòng khi hết thời gian ch�
 \begin{figure}[H]\centering
 \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]\node[draw,minimum width=2.4cm] at (0,0) {Game};\draw[dashed] (0,-.3) -- (0,-5.4);\node[draw,minimum width=2.4cm] at (4,0) {AI API};\draw[dashed] (4,-.3) -- (4,-5.4);\node[draw,minimum width=2.4cm] at (8,0) {ChromaDB};\draw[dashed] (8,-.3) -- (8,-5.4);\node[draw,minimum width=2.4cm] at (12,0) {Qwen};\draw[dashed] (12,-.3) -- (12,-5.4);\draw[->] (0,-0.8) -- node[above]{1. ask(crop)} (4,-0.8);\draw[->] (4,-1.6) -- node[above]{2. truy xuất ngữ cảnh} (8,-1.6);\draw[->,dashed] (8,-2.4) -- node[above]{3. tài liệu liên quan} (4,-2.4);\draw[->] (4,-3.2) -- node[above]{4. sinh câu trả lời} (12,-3.2);\draw[->,dashed] (12,-4.0) -- node[above]{5. câu trả lời} (4,-4.0);\draw[->,dashed] (4,-4.8) -- node[above]{6. lời khuyên + giá} (0,-4.8);\end{tikzpicture}}
 \caption{Sơ đồ tuần tự thương nhân AI}\end{figure}
+\subsection{Vòng đời cây trồng và giao diện canh tác Unity (OSD-15)}
+\subsubsection{Sơ đồ lớp (Class Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3.3cm,minimum height=10mm,font=\small},>=stealth]
+\node[b] (in) at (0.0,0) {\textbf{PlotInputController}\\OnPlotClicked()};
+\node[b] (ctrl) at (5.0,0) {\textbf{FarmGameplayController}\\ExecuteActionAsync()};
+\node[b] (svc) at (10.5,0) {\textbf{IFarmActionService}\\MockFarmActionService};
+\node[b] (ui) at (5.0,-2.4) {\textbf{PlotDetailPanelUI}\\RenderPlot() / RenderIoT()};
+\node[b] (hud) at (10.5,-2.4) {\textbf{FarmHudUI}\\ShowToast() / SyncState()};
+\node[b] (npc) at (0.0,-2.4) {\textbf{NpcMerchantInteractable}\\MerchantDialogPanelUI};
+\draw[->] (in) -- (ctrl);
+\draw[->] (ctrl) -- (svc);
+\draw[->] (ctrl) -- (ui);
+\draw[->] (ctrl) -- (hud);
+\draw[->] (npc) -- (ui);
+\end{tikzpicture}}
+\caption{Các lớp xử lý vòng đời cây trồng, bảng IoT và NPC trên Unity (OSD-15)}\end{figure}
+
+\subsubsection{Đặc tả lớp (Class Specification)}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.7cm}|>{\raggedright\arraybackslash}p{6cm}|}
+\hline
+\textbf{Lớp} & \textbf{Phương thức chính} & \textbf{Mô tả} \\ \hline
+\endfirsthead
+\hline
+\textbf{Lớp} & \textbf{Phương thức chính} & \textbf{Mô tả} \\ \hline
+\endhead
+IFarmActionService / MockFarmActionService & ExecuteActionAsync(), AdvanceTicks(), GetPhysicalPlotInfoAsync() & Giao diện dịch vụ canh tác và lớp giả lập hỗ trợ Idempotency-Key (UUID), kiểm tra luật GD-02 đến GD-07, sẵn sàng thay bằng API thật ở OSD-18/OSD-71 \\ \hline
+FarmGameplayController & SelectPlot(), ExecuteActionAsync(), GetSelectedPlotPhysicalInfoAsync() & Điều phối trạng thái 24 ô đất, phát sự kiện OnStateChanged, không tự tính số dư ngoài dịch vụ và truy vấn IoT theo physical\_plot\_id \\ \hline
+PlotInputController & Update(), HandlePointerSelect() & Bắt sự kiện chạm/click trực tiếp lên ô đất qua New Input System, chặn xuyên chạm (raycast) khi bấm trên UI \\ \hline
+PlotView / CropView & BindPlot(), UpdateVisual() & Tách bạch slot\_index hiển thị với virtual\_plot\_id nghiệp vụ; cập nhật sprite cây theo stage\_no và trạng thái héo \\ \hline
+PlotDetailPanelUI & Refresh(), RenderVirtualCrop(), RenderIoTData() & Tách biệt thông số cây trồng ảo (vplot\_status, progress\_pct, Health, Water) khỏi 4 trường dữ liệu cảm biến IoT thật (value, unit, measured\_at UTC, availability) \\ \hline
+FarmHudUI / CronksErrorMapper & UpdateHud(), ShowToast(), MapCode() & Hiển thị cấp độ, kho hạt/nông sản, bật/tắt Dev Tools và ánh xạ mã lỗi chuẩn (Contract §6) sang thông báo tiếng Việt theo error.code \\ \hline
+NpcMerchantInteractable / MerchantDialogPanelUI & OnPointerClick(), OpenDialog(), SwitchTab() & Mở hộp thoại Thương nhân AI kèm chân dung pixel-art, hiển thị 2 tab mock (crop\_recommendation, farming\_tip) gắn nhãn chờ OSD-20 \\ \hline
+\end{longtable}
+
+\subsubsection{Sơ đồ tuần tự (Sequence Diagram)}
+\begin{figure}[H]\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[>=stealth,font=\scriptsize]
+\node[draw,minimum width=2.4cm] at (0,0) {Người chơi};
+\draw[dashed] (0,-.3) -- (0,-5.6);
+\node[draw,minimum width=2.8cm] at (4.2,0) {PlotDetailPanelUI};
+\draw[dashed] (4.2,-.3) -- (4.2,-5.6);
+\node[draw,minimum width=3.2cm] at (8.8,0) {FarmGameplayController};
+\draw[dashed] (8.8,-.3) -- (8.8,-5.6);
+\node[draw,minimum width=2.8cm] at (13.4,0) {IFarmActionService};
+\draw[dashed] (13.4,-.3) -- (13.4,-5.6);
+\draw[->] (0,-0.8) -- node[above]{1. bấm Gieo / Tưới / Thu hoạch} (4.2,-0.8);
+\draw[->] (4.2,-1.6) -- node[above]{2. gửi intent + khóa nút} (8.8,-1.6);
+\draw[->] (8.8,-2.4) -- node[above]{3. sinh UUID Idempotency-Key} (13.4,-2.4);
+\draw[->,dashed] (13.4,-3.2) -- node[above]{4. trả state mới / error.code} (8.8,-3.2);
+\draw[->,dashed] (8.8,-4.0) -- node[above]{5. OnStateChanged + map lỗi} (4.2,-4.0);
+\draw[->,dashed] (4.2,-4.8) -- node[above]{6. cập nhật ô đất, kho, toast} (0,-4.8);
+\end{tikzpicture}}
+\caption{Sơ đồ tuần tự thực thi hành động canh tác có Idempotency-Key trên Unity (OSD-15)}\end{figure}

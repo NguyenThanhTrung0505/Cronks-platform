@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3600173966493399806}
+  - component: {fileID: 6863226390903236196}
   m_Layer: 0
   m_Name: CropSample
   m_TagString: Untagged
@@ -32,6 +33,19 @@ Transform:
   - {fileID: 8445644315335988688}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6863226390903236196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4643135595722264316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55e6d05d9999b4043967e62ac4f19478, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cronks.Runtime::Cronks.Gameplay.CropView
+  visualRenderer: {fileID: 1590967786098823094}
 --- !u!1 &6915668630207815255
 GameObject:
   m_ObjectHideFlags: 0
