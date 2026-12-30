@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import List, Optional
 
@@ -6,18 +7,40 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Cronks AI Merchant Service", version="0.1.0")
+BASE_DIR = Path(__file__).resolve().parent.parent
+ENV_FILE = BASE_DIR / ".env"
 
-#  Cau hinh co ban 
-OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
-OLLAMA_MODEL = "qwen2.5:3b"
-CHROMA_DIR = Path(__file__).resolve().parent.parent / "chroma_db"
+
+def _load_env_file(path: Path) -> None:
+    """Tu nap bien tu file .env neu chua co trong moi truong."""
+    if not path.is_file():
+        return
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+_load_env_file(ENV_FILE)
+
+app = FastAPI(title="Cronks AI Merchant Service", version="0.2.0")
+
+# Cau hinh co ban
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+GEMINI_URL = (
+    f"https://generativelanguage.googleapis.com/v1beta/models/"
+    f"{GEMINI_MODEL}:generateContent"
+)
+CHROMA_DIR = BASE_DIR / "chroma_db"
 
 chroma_client = chromadb.PersistentClient(path=str(CHROMA_DIR))
 collection = chroma_client.get_or_create_collection(name="cronks_rag_docs")
 
 
-# Schemas 
+# Schemas
 class PriceRequest(BaseModel):
     crop_name: str = Field(..., example="strawberry")
     base_price: float = Field(..., gt=0, example=50000)
@@ -37,13 +60,14 @@ class ChatRequest(BaseModel):
     top_k: int = Field(3, ge=1, le=10)
 
 
-#  Endpoints 
+# Endpoints
 @app.get("/health")
 def health_check():
     return {
         "status": "ok",
         "service": "ai-merchant-service",
-        "ollama_model": OLLAMA_MODEL,
+        "gemini_model": GEMINI_MODEL,
+        "gemini_configured": bool(GEMINI_API_KEY),
         "chroma_count": collection.count(),
     }
 
@@ -75,6 +99,12 @@ def ingest_documents(docs: List[RagDocument]):
 
 @app.post("/chat")
 async def chat_with_merchant(req: ChatRequest):
+    if not GEMINI_API_KEY:
+        raise HTTPException(
+            status_code=500,
+            detail="Thieu bien moi truong GEMINI_API_KEY trong .env hoac he thong.",
+        )
+
     results = collection.query(query_texts=[req.question], n_results=req.top_k)
     docs = results.get("documents", [[]])[0]
     context = "\n".join(f"- {d}" for d in docs) if docs else "Khong co du lieu RAG."
@@ -87,14 +117,33 @@ async def chat_with_merchant(req: ChatRequest):
     )
 
     try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
+        async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(
-                OLLAMA_URL,
-                json={"model": OLLAMA_MODEL, "prompt": prompt, "stream": False},
+                GEMINI_URL,
+                headers={"x-goog-api-key": GEMINI_API_KEY},
+                json={"contents": [{"parts": [{"text": prompt}]}]},
             )
             resp.raise_for_status()
-            answer = resp.json().get("response", "")
+            data = resp.json()
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Gemini API loi HTTP {exc.response.status_code}: {exc.response.text}",
+        )
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail=f"Khong ket noi duoc Ollama: {exc}")
+        raise HTTPException(
+            status_code=502,
+            detail=f"Khong ket noi duoc Gemini API: {exc}",
+        )
+
+    candidates = data.get("candidates") or []
+    parts = (candidates[0].get("content", {}).get("parts") or []) if candidates else []
+    answer = parts[0].get("text", "") if parts else ""
+
+    if not answer:
+        raise HTTPException(
+            status_code=502,
+            detail="Gemini API khong tra ve noi dung phan hoi.",
+        )
 
     return {"answer": answer, "sources_used": len(docs)}
