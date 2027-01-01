@@ -1,10 +1,44 @@
 \chapter{Đặc tả Yêu cầu Phần mềm}
 \section{Tổng quan Sản phẩm}
-Hệ thống Cronks bao gồm một trò chơi di động trên nền tảng Android, một cổng thông tin web, các dịch vụ backend đặt phía sau cổng API (API gateway), một dịch vụ AI và kết nối đến nền tảng IoT bên ngoài.
+\subsection{Biểu đồ Ngữ cảnh (Context Diagram -- DFD Mức 0)}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/diagrams/Cronks-ContextDiagram.png}
+    \caption{Biểu đồ ngữ cảnh (DFD mức 0) của hệ thống Cronks Platform}
+    \label{fig:context-diagram}
+\end{figure}
+\subsection{Tổng quan Hệ thống}
+\textbf{Cronks Platform} là nền tảng trò chơi nông trại tích hợp dữ liệu IoT thời gian thực và sàn giao dịch/quy đổi nông sản thật, nhằm kết nối trải nghiệm canh tác ảo trên thiết bị di động với hoạt động theo dõi lô đất canh tác thực tế.
 
-\begin{figure}[H]\centering
-\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum width=3cm,minimum height=9mm,font=\small},>=stealth]\node[b] (p) at (0,2) {Người chơi};\node[b] (f) at (0,0) {Nông dân};\node[b] (a) at (0,-2) {Quản trị viên};\node[b] (s) at (6,0) {Nền tảng Cronks};\node[b] (i) at (12,1) {Nền tảng IoT};\node[b] (o) at (12,-1) {Giao hàng\\thực tế};\draw[->] (p) -- (s);\draw[->] (f) -- (s);\draw[->] (a) -- (s);\draw[->] (i) -- (s);\draw[->] (s) -- (o);\end{tikzpicture}}
-\caption{Sơ đồ ngữ cảnh (Context diagram)}\end{figure}
+\begin{itemize}
+\item \textbf{Môi trường vận hành (Operational Environment):}
+    \begin{itemize}
+    \item \emph{Nền tảng người dùng:} Ứng dụng trò chơi xây dựng bằng Unity (C\#) đóng gói cho thiết bị Android (\texttt{cronks-v1.0.apk}); cổng thông tin Web (Dashboard, Marketplace, Admin Panel) xây dựng bằng React/Vite, truy cập qua các trình duyệt phổ biến (Chrome, Edge, Safari).
+    \item \emph{Kết nối mạng:} Hệ thống yêu cầu kết nối Internet ổn định để xác thực, đồng bộ dữ liệu cảm biến IoT, giao dịch trên sàn và cập nhật sổ cái (không hỗ trợ đầy đủ chế độ ngoại tuyến cho các tác vụ có giao dịch).
+    \item \emph{Hạ tầng triển khai:} Toàn bộ dịch vụ được đóng gói bằng Docker Compose trên máy chủ VPS Linux (hỗ trợ HTTPS/TLS qua reverse proxy và/hoặc Cloudflare Tunnel khi demo), sử dụng một cơ sở dữ liệu PostgreSQL 15+ thống nhất tích hợp extension TimescaleDB (gồm hai schema \texttt{cronks\_core} và \texttt{cronks\_iot}), Redis và Mosquitto (MQTT broker).
+    \end{itemize}
+
+\item \textbf{Đối tượng người dùng dự kiến (Anticipated Users):}
+    \begin{itemize}
+    \item \emph{Người dùng nội bộ / vận hành:} Quản trị viên (\textbf{Admin}) và Nông dân/Chủ nông trại (\textbf{Farmer}).
+    \item \emph{Người dùng bên ngoài:} Người chơi (\textbf{Player}) tham gia nông trại ảo, giao dịch trên Marketplace và quy đổi nông sản thật.
+    \end{itemize}
+
+\item \textbf{Ràng buộc và giả định (Constraints \& Assumptions):}
+    \begin{itemize}
+    \item \emph{Ngôn ngữ:} Giao diện người dùng, thông báo hệ thống và tài liệu vận hành chủ yếu sử dụng tiếng Việt.
+    \item \emph{Tuân thủ và bảo mật:} Tuân thủ các quy định về bảo vệ dữ liệu cá nhân và an toàn thông tin tại Việt Nam; mọi truy cập phải xác thực JWT, phân quyền nghiêm ngặt theo vai trò (RBAC) và truyền tải qua kết nối mã hóa HTTPS/TLS.
+    \item \emph{Tích hợp bên ngoài:} Nhận dữ liệu cảm biến từ thiết bị/nền tảng IoT bên thứ ba qua giao thức MQTT hoặc WebSocket; tích hợp xác thực Google OAuth và dịch vụ gửi email SMTP (mã OTP, thông báo trạng thái đơn quy đổi).
+    \item \emph{Giới hạn phạm vi (MVP):} Chưa hỗ trợ phát hành bản iOS cho trò chơi, chưa hỗ trợ thanh toán tiền thật/rút tiền mặt hay tích hợp cổng thanh toán trực tuyến trong phạm vi cốt lõi (kinh tế trong game vận hành qua sổ cái xu nội bộ \texttt{coin\_ledger}); chưa tích hợp API tự động của đơn vị vận chuyển (việc giao nông sản thật được xử lý và cập nhật trạng thái thủ công bởi Admin). Tính năng AI Merchant (FastAPI + Ollama/Qwen + ChromaDB) chỉ đóng vai trò gợi ý giống cây và định giá động tham khảo, không thay thế tư vấn nông học chuyên môn.
+    \item \emph{Giả định dữ liệu IoT:} Dữ liệu cảm biến có thể bị trễ hoặc gián đoạn; hệ thống phân biệt rõ trạng thái mất dữ liệu/cũ (\emph{stale}/\emph{no\_data}) và chỉ áp dụng cảnh báo theo ngưỡng nghiêm trọng nhất tại mỗi chu kỳ đồng bộ (\texttt{critical} ưu tiên hơn \texttt{warn} và \texttt{ok}).
+    \end{itemize}
+
+\item \textbf{Phụ thuộc (Dependencies):}
+    \begin{itemize}
+    \item Phụ thuộc vào tính ổn định và tần suất gửi dữ liệu của thiết bị/nền tảng cảm biến IoT bên thứ ba, dịch vụ Google OAuth và máy chủ email SMTP.
+    \item Phụ thuộc vào các thành phần hạ tầng đã cấu hình sẵn gồm PostgreSQL/TimescaleDB (một CSDL thống nhất), Redis (bộ nhớ đệm, khóa phân tán chống trùng lặp giao dịch đổi quà và tác vụ nền), Mosquitto MQTT broker và mô hình ngôn ngữ/Vector DB phục vụ dịch vụ AI Merchant.
+    \end{itemize}
+\end{itemize}
 
 \section{Yêu cầu Người dùng}
 \subsection{Tác nhân (Actors)}
